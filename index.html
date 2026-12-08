@@ -4,35 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kreq — Systems, Roblox &amp; Game Tech Engineer</title>
-  <meta name="description" content="Kreq — Senior Systems, Roblox Luau, 3D Pipeline &amp; Full-Stack Game Tech Engineer. Rust, Luau --!strict, glTF 2.0, Discord Escrow, and Interactive Web Storefronts." />
+  <meta name="description" content="Senior Systems, Roblox Luau & Technical 3D Engineer. Rust/Axum orchestration, procedural voxel engines, server-authoritative Luau systems, and Discord.js automation." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?mily=JetBrains+Mono:wght@400;500](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500)ono:wght@400;500;600&display=swap)" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600)&400;500;600&display=swap)" rel="stylesheet" />
   <style>
     :root {
       --bg: #09090B;
       --surface: #111114;
       --elevated: #18181B;
       --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #FAFAFA;
-      --muted: #A1A1AA;
-      --dim: #9A9AA6;
-      --emerald: #10B981;
-      --emerald-dim: rgba(16, 185, 129, 0.12);
-      --emerald-border: rgba(16, 185, 129, 0.35);
-      --cyan: #38BDF8;
-      --cyan-dim: rgba(56, 189, 248, 0.12);
-      --cyan-border: rgba(56, 189, 248, 0.35);
-      --amber: #F59E0B;
-      --amber-dim: rgba(245, 158, 11, 0.12);
-      --amber-border: rgba(245, 158, 11, 0.35);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --text-primary: #FAFAFA;
+      --text-muted: #A1A1AA;
+      --text-subtle: #9A9AA6;
+      --accent-emerald: #10B981;
+      --accent-emerald-dim: rgba(16, 185, 129, 0.12);
+      --accent-emerald-border: rgba(16, 185, 129, 0.32);
+      --accent-cyan: #38BDF8;
+      --accent-cyan-dim: rgba(56, 189, 248, 0.10);
+      --accent-cyan-border: rgba(56, 189, 248, 0.30);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --radius-sm: 6px;
       --radius-md: 10px;
       --radius-lg: 14px;
-      --max-w: 1120px;
+      --container: 1080px;
     }
 
     *, *::before, *::after {
@@ -44,7 +41,7 @@
     html {
       scroll-behavior: smooth;
       background-color: var(--bg);
-      color: var(--text);
+      color: var(--text-primary);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -52,13 +49,15 @@
 
     body {
       background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-      background-size: 48px 48px;
-      color: var(--text);
-      line-height: 1.55;
+      color: var(--text-primary);
+      line-height: 1.6;
       min-height: 100vh;
+      background-image:
+        radial-gradient(900px 420px at 50% -140px, rgba(56, 189, 248, 0.06), transparent 70%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      background-position: top center, top center, top center;
     }
 
     a {
@@ -74,39 +73,35 @@
       color: inherit;
     }
 
-    img, video {
-      display: block;
-      max-width: 100%;
-    }
-
-    .mono {
-      font-family: var(--font-mono);
+    :focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
     }
 
     .container {
       width: 100%;
-      max-width: var(--max-w);
+      max-width: var(--container);
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Sticky Navbar */
-    .navbar {
+    /* Header / Nav */
+    .site-header {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: rgba(9, 9, 11, 0.86);
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.84);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
 
-    .nav-inner {
+    .header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      height: 62px;
+      min-height: 64px;
     }
 
     .brand {
@@ -114,269 +109,192 @@
       align-items: center;
       gap: 10px;
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 0.85rem;
       font-weight: 600;
       letter-spacing: 0.06em;
-      color: var(--text);
-      white-space: nowrap;
+      color: var(--text-primary);
     }
 
     .brand-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--emerald);
+      background: var(--accent-emerald);
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);
     }
 
     .brand-sep {
-      color: var(--dim);
+      color: var(--text-subtle);
+      font-weight: 400;
     }
 
-    .nav-tabs {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--elevated);
+      border-color: var(--border-hover);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: #09090B;
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #E4E4E7;
+      border-color: #E4E4E7;
+      color: #09090B;
+    }
+
+    .btn-emerald {
+      background: var(--accent-emerald-dim);
+      border-color: var(--accent-emerald-border);
+      color: var(--accent-emerald);
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-mono {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 36px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent-emerald);
+      background: var(--accent-emerald-dim);
+      border: 1px solid var(--accent-emerald-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--text-primary);
+      max-width: 820px;
+      margin-bottom: 16px;
+    }
+
+    .hero-desc {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin-bottom: 26px;
+      line-height: 1.65;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+
+    /* Track Filter Bar */
+    .track-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .track-tabs {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       padding: 4px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .nav-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .nav-tab {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 6px;
-      transition: color 0.15s ease, background-color 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .nav-tab:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .nav-tab.active {
-      color: var(--text);
-      background: var(--elevated);
-      box-shadow: inset 0 0 0 1px var(--border-strong);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .discord-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text);
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .discord-btn:hover {
-      border-color: var(--emerald-border);
-      background: var(--elevated);
-    }
-
-    .discord-btn .copy-tag {
-      color: var(--emerald);
-      font-size: 11px;
-      letter-spacing: 0.02em;
-    }
-
-    /* Hero */
-    .hero {
-      padding: 64px 0 40px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .hero-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--emerald-dim);
-      border: 1px solid var(--emerald-border);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--emerald);
-      letter-spacing: 0.02em;
-    }
-
-    .status-pill::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--emerald);
-    }
-
-    .route-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--cyan);
-    }
-
-    .hero h1 {
-      font-size: clamp(28px, 4.2vw, 44px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.12;
-      color: var(--text);
-      max-width: 820px;
-      margin-bottom: 16px;
-    }
-
-    .hero-sub {
-      font-size: 16px;
-      color: var(--muted);
-      max-width: 700px;
-      margin-bottom: 28px;
-    }
-
-    .hero-meta-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .meta-cell {
-      background: var(--surface);
-      border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
     }
 
-    .meta-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--dim);
-      margin-bottom: 4px;
-    }
-
-    .meta-value {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .meta-value.emerald {
-      color: var(--emerald);
-    }
-
-    .meta-value.cyan {
-      color: var(--cyan);
-    }
-
-    .hero-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--emerald);
-      color: #052E16;
-      font-size: 13px;
-      font-weight: 600;
-      transition: filter 0.15s ease, transform 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 13px;
+    .track-tab {
+      font-size: 0.84rem;
       font-weight: 500;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      padding: 7px 14px;
+      border-radius: 7px;
+      color: var(--text-muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .btn-secondary:hover {
-      border-color: var(--border-strong);
+    .track-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .track-tab[aria-selected="true"] {
       background: var(--elevated);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
     }
 
-    /* Section Header */
-    .section-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 36px 0 20px;
-    }
-
-    .section-title {
+    .track-meta {
       font-family: var(--font-mono);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
+      font-size: 0.78rem;
+      color: var(--text-subtle);
     }
 
-    .section-count {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--dim);
+    .track-meta strong {
+      color: var(--text-primary);
+      font-weight: 500;
     }
 
-    /* Projects Container */
+    /* Projects Feed */
+    .projects-section {
+      padding: 40px 0 72px;
+    }
+
     .projects-grid {
       display: flex;
       flex-direction: column;
       gap: 28px;
-      padding-bottom: 72px;
     }
 
     .project-card {
@@ -388,14 +306,14 @@
     }
 
     .project-card:hover {
-      border-color: var(--border-strong);
+      border-color: rgba(255, 255, 255, 0.13);
     }
 
-    .project-card.hidden {
+    .project-card.is-hidden {
       display: none;
     }
 
-    .card-header {
+    .project-header {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
@@ -404,53 +322,67 @@
       margin-bottom: 18px;
     }
 
-    .card-index {
+    .project-kicker {
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--emerald);
-      letter-spacing: 0.08em;
+      font-size: 0.74rem;
       text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .project-kicker-emerald {
+      color: var(--accent-emerald);
+    }
+
+    .project-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
       margin-bottom: 6px;
     }
 
-    .card-title {
-      font-size: 21px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      line-height: 1.25;
+    .project-subtitle {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      max-width: 720px;
     }
 
-    .badge-row {
+    .tag-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 22px;
     }
 
-    .badge {
+    .tag {
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
+      font-size: 0.75rem;
+      color: var(--text-muted);
       background: var(--elevated);
       border: 1px solid var(--border);
-      padding: 4px 9px;
-      border-radius: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
     }
 
-    .badge.accent {
-      color: var(--emerald);
-      border-color: var(--emerald-border);
-      background: var(--emerald-dim);
+    .tag-cyan {
+      color: var(--accent-cyan);
+      background: var(--accent-cyan-dim);
+      border-color: var(--accent-cyan-border);
     }
 
-    .badge.cyan {
-      color: var(--cyan);
-      border-color: var(--cyan-border);
-      background: var(--cyan-dim);
+    .tag-emerald {
+      color: var(--accent-emerald);
+      background: var(--accent-emerald-dim);
+      border-color: var(--accent-emerald-border);
     }
 
-    /* Project 1: Harness2000 Architecture Inspector */
+    /* Project 1: Architecture Inspector */
     .inspector-shell {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -459,144 +391,126 @@
     }
 
     .inspector-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: flex;
+      flex-wrap: wrap;
       border-bottom: 1px solid var(--border);
-      background: var(--elevated);
+      background: rgba(24, 24, 27, 0.55);
     }
 
     .inspector-tab {
-      padding: 12px 14px;
-      text-align: left;
       font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--muted);
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+      padding: 11px 16px;
       border-right: 1px solid var(--border);
       border-bottom: 2px solid transparent;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .inspector-tab:last-child {
-      border-right: none;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .inspector-tab:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.02);
     }
 
-    .inspector-tab.active {
-      color: var(--text);
+    .inspector-tab[aria-selected="true"] {
+      color: var(--accent-cyan);
       background: var(--bg);
-      border-bottom-color: var(--emerald);
+      border-bottom-color: var(--accent-cyan);
     }
 
-    .inspector-body {
-      padding: 22px;
+    .inspector-panel {
+      display: none;
+      padding: 20px;
+    }
+
+    .inspector-panel.is-active {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
       gap: 20px;
-      align-items: start;
     }
 
-    .inspector-title {
-      font-size: 15px;
+    .inspector-copy h4 {
+      font-size: 0.96rem;
       font-weight: 600;
-      color: var(--text);
+      color: var(--text-primary);
       margin-bottom: 8px;
     }
 
-    .inspector-desc {
-      font-size: 14px;
-      color: var(--muted);
+    .inspector-copy p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
       margin-bottom: 14px;
+      line-height: 1.6;
     }
 
-    .inspector-points {
+    .spec-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .inspector-points li {
-      font-size: 13px;
-      color: var(--text);
-      padding-left: 16px;
+    .spec-list li {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      padding-left: 14px;
       position: relative;
     }
 
-    .inspector-points li::before {
+    .spec-list li::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 8px;
-      width: 6px;
-      height: 6px;
+      top: 9px;
+      width: 5px;
+      height: 5px;
       border-radius: 1px;
-      background: var(--emerald);
+      background: var(--accent-emerald);
     }
 
-    .inspector-telemetry {
+    .inspector-codebox {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 14px 16px;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 0.77rem;
+      line-height: 1.65;
+      color: #D4D4D8;
+      overflow-x: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .telemetry-head {
-      display: flex;
-      justify-content: space-between;
-      color: var(--cyan);
-      font-size: 11px;
+    .inspector-codebox-label {
+      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
       border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
     }
 
-    .telemetry-row {
+    .inspector-codebox pre {
+      font-family: inherit;
+      white-space: pre;
+      overflow-x: auto;
+      color: #E4E4E7;
+    }
+
+    .code-kw { color: var(--accent-cyan); }
+    .code-em { color: var(--accent-emerald); }
+    .code-dim { color: var(--text-subtle); }
+
+    /* Project 2: VoxelEngine 16:9 Gallery */
+    .voxel-gallery {
       display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 5px 0;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .telemetry-row:last-child {
-      border-bottom: none;
-    }
-
-    .telemetry-key {
-      color: var(--dim);
-    }
-
-    .telemetry-val {
-      color: var(--text);
-      text-align: right;
-    }
-
-    .card-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-    }
-
-    .card-footnote {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--dim);
-    }
-
-    /* Project 2: VoxelEngineRoblox Before/After Slider */
     .voxel-stage {
       position: relative;
       width: 100%;
@@ -605,162 +519,106 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       overflow: hidden;
-      user-select: none;
     }
 
-    .voxel-img {
-      position: absolute;
-      inset: 0;
+    .voxel-stage img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      background: #0D0D10;
-    }
-
-    .voxel-overlay {
-      clip-path: inset(0 50% 0 0);
-    }
-
-    .voxel-divider {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 2px;
-      background: var(--emerald);
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .voxel-handle {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--bg);
-      border: 2px solid var(--emerald);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      pointer-events: none;
-      z-index: 5;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
-    }
-
-    .voxel-range {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: ew-resize;
-      z-index: 6;
-    }
-
-    .voxel-label {
-      position: absolute;
-      top: 14px;
-      padding: 5px 10px;
-      border-radius: 5px;
-      background: rgba(9, 9, 11, 0.82);
-      border: 1px solid var(--border-strong);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text);
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    .voxel-label.left {
-      left: 14px;
-    }
-
-    .voxel-label.right {
-      right: 14px;
-      border-color: var(--emerald-border);
-      color: var(--emerald);
-    }
-
-    .voxel-single-view {
-      position: absolute;
-      inset: 0;
-      display: none;
-      z-index: 7;
-      background: var(--bg);
-    }
-
-    .voxel-single-view.active {
       display: block;
+      transition: opacity 0.18s ease;
     }
 
-    .voxel-single-view img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .voxel-stage img.is-swapping {
+      opacity: 0.35;
+    }
+
+    .voxel-caption-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: rgba(9, 9, 11, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .voxel-caption-title {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .voxel-caption-meta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent-emerald);
     }
 
     .voxel-thumbs {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin-top: 14px;
     }
 
     .voxel-thumb {
       display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px;
-      background: var(--elevated);
+      flex-direction: column;
+      text-align: left;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      text-align: left;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      overflow: hidden;
+      transition: border-color 0.16s ease, transform 0.14s ease;
     }
 
     .voxel-thumb:hover {
-      border-color: var(--border-strong);
+      border-color: var(--border-hover);
     }
 
-    .voxel-thumb.active {
-      border-color: var(--emerald-border);
-      background: rgba(16, 185, 129, 0.06);
+    .voxel-thumb[aria-selected="true"] {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px var(--accent-cyan-border);
+    }
+
+    .voxel-thumb-img-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #0D0D10;
     }
 
     .voxel-thumb img {
-      width: 68px;
-      height: 44px;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-      background: var(--bg);
+      display: block;
     }
 
-    .voxel-thumb-meta {
-      min-width: 0;
+    .voxel-thumb-label {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .voxel-thumb-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
+    .voxel-thumb[aria-selected="true"] .voxel-thumb-label {
+      color: var(--text-primary);
     }
 
-    .voxel-thumb-sub {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--dim);
-    }
-
-    /* Project 3: 3D Asset Pack */
-    .asset-controls {
+    /* Project 3: 3D Asset Viewer */
+    .asset-controls-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -776,688 +634,276 @@
     }
 
     .asset-tab {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
       padding: 7px 12px;
       border-radius: var(--radius-sm);
-      background: var(--elevated);
       border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
-      transition: all 0.15s ease;
+      background: var(--bg);
+      color: var(--text-muted);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     .asset-tab:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
+      color: var(--text-primary);
+      border-color: var(--border-hover);
     }
 
-    .asset-tab.active {
-      color: var(--text);
-      background: var(--bg);
-      border-color: var(--emerald-border);
+    .asset-tab[aria-selected="true"] {
+      background: var(--elevated);
+      color: var(--text-primary);
+      border-color: var(--accent-cyan-border);
     }
 
-    .wire-toggle {
+    .wire-toggle-group {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
+      padding: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      background: var(--elevated);
-      border: 1px solid var(--cyan-border);
-      color: var(--cyan);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      transition: background-color 0.15s ease;
+      gap: 3px;
     }
 
-    .wire-toggle:hover {
-      background: var(--cyan-dim);
-    }
-
-    .wire-toggle.hidden {
+    .wire-toggle-group.is-hidden {
       display: none;
     }
 
+    .wire-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 4px;
+      color: var(--text-subtle);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .wire-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .wire-btn[aria-pressed="true"] {
+      background: var(--accent-emerald-dim);
+      color: var(--accent-emerald);
+      box-shadow: inset 0 0 0 1px var(--accent-emerald-border);
+    }
+
+    .asset-stage {
+      display: grid;
+      grid-template-columns: 1.5fr 0.85fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
     .asset-viewport {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      overflow: hidden;
+      aspect-ratio: 16 / 10;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      position: relative;
     }
 
     .asset-viewport img {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      background: radial-gradient(circle at center, #141418 0%, #09090B 75%);
+      display: block;
+      transition: opacity 0.16s ease;
+    }
+
+    .asset-viewport img.is-swapping {
+      opacity: 0.35;
     }
 
     .asset-mode-badge {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      padding: 4px 10px;
-      border-radius: 5px;
-      background: rgba(9, 9, 11, 0.85);
-      border: 1px solid var(--border-strong);
+      top: 10px;
+      right: 10px;
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--cyan);
-    }
-
-    .spec-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .spec-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-    }
-
-    .spec-k {
-      font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--dim);
-      margin-bottom: 3px;
-    }
-
-    .spec-v {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    .spec-v.ok {
-      color: var(--emerald);
-    }
-
-    /* Project 4: Kreq Studio Bot */
-    .mode-switch {
-      display: inline-flex;
-      padding: 3px;
-      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(9, 9, 11, 0.82);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      gap: 4px;
+      color: var(--text-subtle);
     }
 
-    .mode-btn {
-      padding: 6px 12px;
-      border-radius: 5px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--muted);
-      transition: all 0.15s ease;
-    }
-
-    .mode-btn.active {
-      background: var(--elevated);
-      color: var(--text);
-      box-shadow: inset 0 0 0 1px var(--border-strong);
-    }
-
-    .bot-panel {
-      display: none;
-    }
-
-    .bot-panel.active {
-      display: block;
-    }
-
-    .video-frame {
+    .asset-details {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-
-    .video-frame video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #050507;
-    }
-
-    .fallback-notice {
-      display: none;
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--amber-dim);
-      border: 1px solid var(--amber-border);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--amber);
-    }
-
-    .fallback-notice.visible {
-      display: block;
-    }
-
-    .discord-sandbox {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       gap: 16px;
     }
 
-    .discord-channel {
-      background: #0D0E12;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .discord-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: #14151B;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text);
-    }
-
-    .discord-topbar span {
-      color: var(--dim);
-    }
-
-    .discord-cmds {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      background: #101116;
-    }
-
-    .cmd-pill {
-      padding: 6px 10px;
-      border-radius: 5px;
-      background: var(--elevated);
-      border: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--cyan);
-      transition: all 0.15s ease;
-    }
-
-    .cmd-pill:hover {
-      border-color: var(--cyan-border);
-      background: var(--cyan-dim);
-    }
-
-    .cmd-pill.active {
-      border-color: var(--emerald-border);
-      color: var(--emerald);
-      background: var(--emerald-dim);
-    }
-
-    .discord-feed {
-      padding: 16px;
-      flex: 1;
-      min-height: 250px;
-    }
-
-    .discord-msg-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .bot-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--emerald-dim);
-      border: 1px solid var(--emerald-border);
-      color: var(--emerald);
-      font-family: var(--font-mono);
-      font-size: 11px;
+    .asset-details h4 {
+      font-size: 1.05rem;
       font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .bot-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .bot-app-tag {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 2px 5px;
-      border-radius: 3px;
-      background: var(--emerald-dim);
-      color: var(--emerald);
-      border: 1px solid var(--emerald-border);
-    }
-
-    .bot-time {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--dim);
-    }
-
-    .discord-embed {
-      background: #16171E;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--emerald);
-      border-radius: 6px;
-      padding: 14px 16px;
-    }
-
-    .discord-embed.cyan {
-      border-left-color: var(--cyan);
-    }
-
-    .discord-embed.amber {
-      border-left-color: var(--amber);
-    }
-
-    .embed-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
+      color: var(--text-primary);
       margin-bottom: 6px;
     }
 
-    .embed-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
+    .asset-details p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
     }
 
-    .embed-fields {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .asset-metrics {
+      display: flex;
+      flex-direction: column;
       gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .embed-field-k {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      color: var(--dim);
-      margin-bottom: 2px;
-    }
-
-    .embed-field-v {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text);
-      word-break: break-all;
-    }
-
-    .embed-footer {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--dim);
-      padding-top: 8px;
       border-top: 1px solid var(--border);
+      padding-top: 14px;
     }
 
-    .xray-console {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .xray-head {
+    .metric-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      background: var(--elevated);
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .metric-label {
+      color: var(--text-subtle);
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--cyan);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      font-size: 0.75rem;
     }
 
-    .xray-logs {
-      padding: 14px;
+    .metric-value {
+      color: var(--text-primary);
       font-family: var(--font-mono);
-      font-size: 11.5px;
-      line-height: 1.65;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      overflow-x: auto;
+      font-size: 0.78rem;
+      font-weight: 500;
     }
 
-    .log-line {
-      display: flex;
-      gap: 8px;
-    }
-
-    .log-ts {
-      color: var(--dim);
-      flex-shrink: 0;
-    }
-
-    .log-ok {
-      color: var(--emerald);
-    }
-
-    .log-cyan {
-      color: var(--cyan);
-    }
-
-    .log-amber {
-      color: var(--amber);
-    }
-
-    /* Project 5: Luau Pipeline & Code Contract */
-    .pipeline-steps {
+    /* Project 4: Discord Bot */
+    .bot-layout {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
     }
 
-    .pipe-step {
-      text-align: left;
-      padding: 14px 16px;
-      border-radius: var(--radius-md);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      transition: all 0.15s ease;
-    }
-
-    .pipe-step:hover {
-      border-color: var(--border-strong);
-    }
-
-    .pipe-step.active {
-      border-color: var(--emerald-border);
-      background: rgba(16, 185, 129, 0.06);
-    }
-
-    .pipe-num {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--emerald);
-      margin-bottom: 4px;
-    }
-
-    .pipe-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .pipe-brief {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .luau-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 16px;
-    }
-
-    .luau-detail-card {
+    .bot-video-wrap {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .profiler-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-    }
-
-    .profiler-head {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .profiler-head strong {
-      color: var(--emerald);
-    }
-
-    .profiler-track {
-      height: 10px;
-      background: var(--elevated);
-      border-radius: 4px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-
-    .profiler-fill {
-      height: 100%;
-      width: 8.43%;
-      background: var(--emerald);
-      transition: width 0.25s ease;
-    }
-
-    .profiler-stats {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--dim);
-    }
-
-    .profiler-stats span strong {
-      color: var(--cyan);
-    }
-
-    .code-panel {
-      background: #0B0B0E;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-
-    .code-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 14px;
-      background: var(--elevated);
-      border-bottom: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .code-head span {
-      color: var(--amber);
-    }
-
-    .code-pre {
-      padding: 14px 16px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.6;
-      overflow-x: auto;
-      color: #D4D4D8;
-    }
-
-    .tok-com { color: #9A9AA6; }
-    .tok-kw { color: #38BDF8; }
-    .tok-type { color: #10B981; }
-    .tok-str { color: #F59E0B; }
-
-    /* Project 6: Storefront Preview */
-    .browser-frame {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-
-    .browser-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      background: var(--elevated);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .browser-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .browser-dots i {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      display: block;
-    }
-
-    .browser-url {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 4px 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .storefront-body {
-      padding: 18px;
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 18px;
-      align-items: stretch;
-    }
-
-    .store-thumbs {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .store-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .store-item img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      background: #0C0C0F;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .store-item-info {
       padding: 10px;
     }
 
-    .store-item-name {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 3px;
+    .bot-features {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .store-item-price {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--emerald);
-    }
-
-    .store-features {
-      background: var(--surface);
+    .bot-feature-item {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
     }
 
-    .feature-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .feature-list li {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 13px;
-      color: var(--text);
-    }
-
-    .check-mark {
-      width: 16px;
-      height: 16px;
-      border-radius: 4px;
-      background: var(--emerald-dim);
-      border: 1px solid var(--emerald-border);
-      color: var(--emerald);
+    .bot-cmd {
+      display: inline-block;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .bot-feature-item h4 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .bot-feature-item p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Project 5: Luau Code Viewer */
+    .code-shell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .code-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(24, 24, 27, 0.65);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-file-meta {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+    }
+
+    .code-file-badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--accent-emerald-dim);
+      border: 1px solid var(--accent-emerald-border);
+      color: var(--accent-emerald);
+    }
+
+    .code-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-viewer {
+      margin: 0;
+      padding: 18px 20px;
+      max-height: 440px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: #E4E4E7;
+      background: var(--bg);
+      tab-size: 4;
+      white-space: pre;
+      transition: max-height 0.2s ease;
+    }
+
+    .code-viewer.is-expanded {
+      max-height: 1800px;
     }
 
     /* Footer */
-    .footer {
+    .site-footer {
       border-top: 1px solid var(--border);
-      background: var(--surface);
-      padding: 28px 0;
+      padding: 28px 0 42px;
+      background: rgba(17, 17, 20, 0.45);
     }
 
     .footer-inner {
@@ -1472,126 +918,110 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--muted);
+      font-size: 0.78rem;
+      color: var(--text-subtle);
     }
 
-    .pay-badge {
-      padding: 4px 9px;
-      border-radius: 5px;
-      background: var(--elevated);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 11px;
+    .footer-sep {
+      color: rgba(255, 255, 255, 0.18);
     }
 
     .footer-right {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      right: 24px;
-      bottom: 24px;
-      z-index: 200;
-      padding: 11px 16px;
+      right: 22px;
+      bottom: 22px;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
       border-radius: var(--radius-sm);
       background: var(--elevated);
-      border: 1px solid var(--emerald-border);
-      color: var(--text);
+      border: 1px solid var(--accent-emerald-border);
+      color: var(--text-primary);
       font-family: var(--font-mono);
-      font-size: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      font-size: 0.8rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
       opacity: 0;
       transform: translateY(10px);
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
-    .toast.show {
+    .toast.is-visible {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .toast strong {
-      color: var(--emerald);
+    .toast-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
     }
 
     /* Responsive */
-    @media (max-width: 920px) {
-      .hero-meta-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .inspector-tabs {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .inspector-body,
-      .discord-sandbox,
-      .luau-grid,
-      .storefront-body {
+    @media (max-width: 860px) {
+      .inspector-panel.is-active,
+      .asset-stage,
+      .bot-layout {
         grid-template-columns: 1fr;
       }
-      .pipeline-steps {
-        grid-template-columns: 1fr;
-      }
-      .spec-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
 
-    @media (max-width: 680px) {
-      .nav-inner {
-        flex-wrap: wrap;
-        height: auto;
-        padding: 12px 0;
-      }
-      .nav-tabs {
-        order: 3;
-        width: 100%;
-        justify-content: space-between;
-      }
       .project-card {
         padding: 20px;
       }
-      .voxel-thumbs,
-      .store-thumbs {
+    }
+
+    @media (max-width: 600px) {
+      .header-inner {
+        padding: 10px 0;
+      }
+
+      .hero {
+        padding: 36px 0 28px;
+      }
+
+      .voxel-thumbs {
         grid-template-columns: 1fr;
       }
-      .embed-fields {
-        grid-template-columns: 1fr;
+
+      .track-tabs {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .track-tab {
+        flex: 1;
+        text-align: center;
+        padding: 7px 8px;
+        font-size: 0.8rem;
       }
     }
-  
-pre, .code-block, .code-body { white-space: pre-wrap; word-break: break-word; overflow-x: auto; }
-</style>
+  </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#all" class="brand" data-route="all">
-        <span class="brand-dot"></span>
-        <span>KREQ <span class="brand-sep">//</span> SYSTEMS</span>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#all" class="brand" aria-label="Kreq Systems Home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>KREQ</span>
+        <span class="brand-sep">//</span>
+        <span>SYSTEMS</span>
       </a>
-
-      <nav class="nav-tabs" aria-label="Role filter">
-        <button class="nav-tab active" data-route="all" type="button">Overview</button>
-        <button class="nav-tab" data-route="roblox" type="button">Roblox &amp; 3D</button>
-        <button class="nav-tab" data-route="systems" type="button">Bots &amp; Systems</button>
-        <button class="nav-tab" data-route="web" type="button">Web</button>
-      </nav>
-
-      <div class="nav-actions">
-        <button class="discord-btn" type="button" data-copy-discord aria-label="Copy Discord handle @kreqwaii">
-          <span>@kreqwaii</span>
-          <span class="copy-tag">COPY</span>
-        </button>
+      <div class="header-actions">
+        <a href="https://github.com/Kreqwaii" target="_blank" rel="noopener noreferrer" class="btn btn-mono">GitHub -&gt;</a>
+        <button type="button" class="btn btn-emerald btn-mono" data-copy-discord="@kreqwaii">Copy @kreqwaii</button>
       </div>
     </div>
   </header>
@@ -1599,1122 +1029,2137 @@ pre, .code-block, .code-body { white-space: pre-wrap; word-break: break-word; ov
   <main>
     <section class="hero">
       <div class="container">
-        <div class="hero-top">
-          <span class="status-pill">AVAILABLE FOR COMMISSIONS &amp; CONTRACTS</span>
-          <span class="route-pill" id="heroRouteTag">VIEW: #all</span>
-        </div>
-
-        <h1 id="heroTitle">Systems, Roblox &amp; Game Tech Engineer</h1>
-        <p class="hero-sub" id="heroSubtitle">
-          Production engineering across Rust local-first tooling, server-authoritative Roblox Luau architectures, zero-dependency 3D asset pipelines, commercial Discord escrow bots, and interactive web storefronts.
+        <div class="hero-eyebrow" id="heroEyebrow">SYSTEMS ENGINEERING // ROBLOX TECH // TOOLING</div>
+        <h1 class="hero-title" id="heroHeadline">Systems, Roblox &amp; Game Tech Engineer</h1>
+        <p class="hero-desc" id="heroDesc">
+          Building deterministic Rust orchestration runtimes, zero-dependency procedural voxel pipelines, server-authoritative Luau systems, and production Discord automation.
         </p>
 
-        <div class="hero-meta-grid">
-          <div class="meta-cell">
-            <div class="meta-label">Core Stack</div>
-            <div class="meta-value">Rust / Luau / TS</div>
-          </div>
-          <div class="meta-cell">
-            <div class="meta-label">3D &amp; Engine</div>
-            <div class="meta-value cyan">glTF 2.0 / Rojo v7</div>
-          </div>
-          <div class="meta-cell">
-            <div class="meta-label">Settlement</div>
-            <div class="meta-value emerald">USD / LTC / USDT</div>
-          </div>
-          <div class="meta-cell">
-            <div class="meta-label">Direct Contact</div>
-            <div class="meta-value">@kreqwaii</div>
-          </div>
+        <div class="hero-cta-row">
+          <a href="https://github.com/https://github.com/Kreqwaii/Harness2000)" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="heroHarnessBtn">
+            Harness2000 on GitHub -&gt;
+          </a>
+          <a href="https://github.com/Kreqwaii" target="_blank" rel="noopener noreferrer" class="btn">
+            GitHub Profile
+          </a>
+          <button type="button" class="btn btn-mono" data-copy-discord="@kreqwaii">
+            Discord: @kreqwaii (Copy)
+          </button>
         </div>
 
-        <div class="hero-links">
-          <a class="btn-primary" href="https://github.com/Kreqwaii)" target="_blank" rel="noopener">
-            GitHub Profile -&gt;
-          </a>
-          <a class="btn-secondary" href="https://github.com/Kreqwaii/Harness2000" target="_blank" rel="noopener">
-            Harness2000 Repository
-          </a>
-          <button class="btn-secondary" type="button" data-copy-discord>
-            Copy Discord: @kreqwaii
-          </button>
+        <div class="track-bar">
+          <div class="track-tabs" role="tablist" aria-label="Portfolio track filter">
+            <button type="button" class="track-tab" role="tab" id="tab-all" data-track="all" aria-selected="true">Overview</button>
+            <button type="button" class="track-tab" role="tab" id="tab-roblox" data-track="roblox" aria-selected="false">Roblox &amp; 3D</button>
+            <button type="button" class="track-tab" role="tab" id="tab-systems" data-track="systems" aria-selected="false">Bots &amp; Systems</button>
+          </div>
+          <div class="track-meta" id="trackMeta">Showing <strong>5</strong> engineering projects</div>
         </div>
       </div>
     </section>
 
-    <section class="container">
-      <div class="section-bar">
-        <h2 class="section-title" id="projectsHeading">Selected Engineering Systems</h2>
-        <span class="section-count" id="projectsCount">Showing 6 of 6 projects</span>
-      </div>
+    <section class="projects-section" aria-label="Engineering Projects">
+      <div class="container projects-grid">
 
-      <div class="projects-grid" id="projectsGrid">
-        <!-- 1. Harness2000 -->
-        <article class="project-card" id="proj-harness" data-tracks="all systems web">
-          <div class="card-header">
+        <!-- PROJECT 1: Harness2000 -->
+        <article class="project-card" id="project-harness2000" data-tracks="all systems">
+          <div class="project-header">
             <div>
-              <div class="card-index">01 // LOCAL-FIRST AI RUNTIME</div>
-              <h3 class="card-title">Harness2000 — Local-First AI Agent Orchestration Workbench</h3>
+              <div class="project-kicker">01 // SYSTEMS RUNTIME &amp; ORCHESTRATION</div>
+              <h2 class="project-title">Harness2000</h2>
+              <p class="project-subtitle">Local-First AI Agent Orchestration &amp; Systems Workbench engineered for deterministic state recovery, parallel worker coordination, and native OS integration.</p>
             </div>
-            <a class="btn-primary" href="https://github.com/https://github.com/Kreqwaii/Harness2000)" target="_blank" rel="noopener">
-              View Repository on GitHub -&gt;
-            </a>
+            <a href="https://github.com/Kreqwaii/Harness2000)" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-mono">View on GitHub -&gt;</a>
           </div>
 
-          <div class="badge-row">
-            <span class="badge accent">Rust / Axum</span>
-            <span class="badge">SQLite WAL</span>
-            <span class="badge">React + TS</span>
-            <span class="badge cyan">Cloudflare Workers</span>
-            <span class="badge">WASAPI + Whisper</span>
+          <div class="tag-row">
+            <span class="tag tag-cyan">Rust / Axum</span>
+            <span class="tag">SQLite WAL</span>
+            <span class="tag">React + TS</span>
+            <span class="tag">Cloudflare Workers</span>
+            <span class="tag tag-emerald">WASAPI + Whisper</span>
           </div>
 
-          <div class="inspector-shell">
-            <div class="inspector-tabs" role="tablist" aria-label="Harness2000 architecture modules">
-              <button class="inspector-tab active" type="button" data-harness-tab="rewind">Shadow-Git Rewind</button>
-              <button class="inspector-tab" type="button" data-harness-tab="swarm">Multi-Agent Swarm</button>
-              <button class="inspector-tab" type="button" data-harness-tab="tunnel">Cloudflare Tunnel</button>
-              <button class="inspector-tab" type="button" data-harness-tab="runtime">Native Runtime</button>
+          <div class="inspector-shell" data-inspector>
+            <div class="inspector-tabs" role="tablist" aria-label="Harness2000 Architecture Inspector">
+              <button type="button" class="inspector-tab" role="tab" data-inspector-tab="shadow-git" aria-selected="true">Shadow-Git Rewind</button>
+              <button type="button" class="inspector-tab" role="tab" data-inspector-tab="swarm" aria-selected="false">Multi-Agent Swarm</button>
+              <button type="button" class="inspector-tab" role="tab" data-inspector-tab="tunnel" aria-selected="false">Cloudflare Tunnel</button>
+              <button type="button" class="inspector-tab" role="tab" data-inspector-tab="native" aria-selected="false">Native OS Runtime</button>
             </div>
 
-            <div class="inspector-body">
-              <div>
-                <h4 class="inspector-title" id="harnessTitle">Dual-Layer Turn &amp; Tool-Call Rollback</h4>
-                <p class="inspector-desc" id="harnessDesc">
-                  Deterministic filesystem state recovery via an isolated shadow-git repository paired with refcounted binary backups, allowing instant rollback of an entire conversation turn or a single misbehaving tool call without polluting the user's primary Git history.
-                </p>
-                <ul class="inspector-points" id="harnessPoints">
-                  <li>Isolated shadow index tracks untracked, modified, and deleted workspace files atomically.</li>
-                  <li>Content-addressed refcounted binary store protects large non-text assets from bloat.</li>
-                  <li>Zero interference with user Git branches, staging areas, or commit hooks.</li>
+            <div class="inspector-panel is-active" data-inspector-panel="shadow-git" role="tabpanel">
+              <div class="inspector-copy">
+                <h4>Isolated Shadow-Git Checkpointing</h4>
+                <p>Captures atomic workspace snapshots in an out-of-tree Git object store before every mutating tool call, enabling instant rollback without polluting the user's primary commit history.</p>
+                <ul class="spec-list">
+                  <li>Zero interference with active `.git` index, stashes, or branch HEAD.</li>
+                  <li>Diff inspection and deterministic file-tree rewind per execution turn.</li>
+                  <li>SQLite WAL journal links each agent step ID to its exact tree SHA.</li>
                 </ul>
               </div>
+              <div class="inspector-codebox">
+                <div class="inspector-codebox-label">CHECKPOINT PIPELINE // RUST</div>
+                <pre><span class="code-kw">GIT_DIR</span>=.harness/shadow.git
+<span class="code-kw">GIT_WORK_TREE</span>=$WORKSPACE_ROOT
 
-              <div class="inspector-telemetry">
-                <div class="telemetry-head">
-                  <span>X-RAY MODULE SPEC</span>
-                  <span id="harnessModCode">MOD-01</span>
-                </div>
-                <div id="harnessTelemetry">
-                  <div class="telemetry-row"><span class="telemetry-key">Rollback Scope</span><span class="telemetry-val">Turn / Single Tool</span></div>
-                  <div class="telemetry-row"><span class="telemetry-key">Storage Engine</span><span class="telemetry-val">Shadow-Git + Refcount</span></div>
-                  <div class="telemetry-row"><span class="telemetry-key">State Durability</span><span class="telemetry-val">SQLite WAL</span></div>
-                  <div class="telemetry-row"><span class="telemetry-key">Git Pollution</span><span class="telemetry-val">0 bytes</span></div>
-                </div>
+1. write-tree  <span class="code-dim">-&gt;</span> <span class="code-em">sha256:9f4c...a12</span>
+2. commit-tree <span class="code-dim">-&gt;</span> bind(turn_id, tree_sha)
+3. sqlite_wal  <span class="code-dim">-&gt;</span> persist_checkpoint()
+4. rewind(id)  <span class="code-dim">-&gt;</span> read-tree --reset -u</pre>
               </div>
             </div>
-          </div>
 
-          <div class="card-footer">
-            <span class="card-footnote">https://github.com/Kreqwaii/Harness2000</span>
-            <a class="btn-secondary" href="https://github.com/Kreqwaii/Harness2000" target="_blank" rel="noopener">
-              Inspect Source -&gt;
-            </a>
+            <div class="inspector-panel" data-inspector-panel="swarm" role="tabpanel">
+              <div class="inspector-copy">
+                <h4>Multi-Agent Swarm Scheduler</h4>
+                <p>Axum-backed task DAG coordinates specialized worker agents concurrently with strict scoped file locks, structured IPC events, and bounded token/time budgets.</p>
+                <ul class="spec-list">
+                  <li>Event-sourced execution log streamed to React + TypeScript UI over SSE/WebSocket.</li>
+                  <li>File-level lease arbitration prevents concurrent patch collisions.</li>
+                  <li>SQLite WAL mode supports concurrent readers alongside high-frequency telemetry writes.</li>
+                </ul>
+              </div>
+              <div class="inspector-codebox">
+                <div class="inspector-codebox-label">DAG DISPATCH // AXUM + TOKIO</div>
+                <pre><span class="code-kw">Orchestrator</span>
+ ├── <span class="code-em">Worker[planner]</span>   read-only AST scan
+ ├── <span class="code-em">Worker[coder_a]</span>   lease: src/core/*
+ ├── <span class="code-em">Worker[coder_b]</span>   lease: src/ui/*
+ └── <span class="code-kw">Verifier</span>          cargo test + lint gate</pre>
+              </div>
+            </div>
+
+            <div class="inspector-panel" data-inspector-panel="tunnel" role="tabpanel">
+              <div class="inspector-copy">
+                <h4>Zero-Port-Forward Cloudflare Tunnel Bridge</h4>
+                <p>Exposes the local Axum control plane through an authenticated Cloudflare Worker edge proxy for remote monitoring and approvals without opening inbound firewall ports.</p>
+                <ul class="spec-list">
+                  <li>Outbound-only encrypted tunnel from local host to edge runtime.</li>
+                  <li>Signed session tokens validate every remote command and approval webhook.</li>
+                  <li>Graceful offline fallback keeps the local workbench 100% operational air-gapped.</li>
+                </ul>
+              </div>
+              <div class="inspector-codebox">
+                <div class="inspector-codebox-label">EDGE ROUTING // CLOUDFLARE WORKERS</div>
+                <pre><span class="code-kw">Client (Remote)</span>
+  <span class="code-dim">|-- HTTPS + Signed JWT --&gt;</span> <span class="code-em">CF Worker Edge</span>
+  <span class="code-dim">|-- Tunnel Socket ------&gt;</span> <span class="code-kw">Axum 127.0.0.1</span>
+  <span class="code-dim">|-- Local State --------&gt;</span> SQLite WAL</pre>
+              </div>
+            </div>
+
+            <div class="inspector-panel" data-inspector-panel="native" role="tabpanel">
+              <div class="inspector-copy">
+                <h4>Native OS Audio &amp; Low-Latency Inference</h4>
+                <p>Integrates Windows WASAPI loopback and microphone capture directly in Rust, piping PCM frames into local Whisper transcription for hands-free command dispatch.</p>
+                <ul class="spec-list">
+                  <li>Zero external Python runtime or cloud audio dependency required.</li>
+                  <li>Ring-buffer audio capture with voice activity detection (VAD) gating.</li>
+                  <li>Sub-second local transcript injection straight into the active agent queue.</li>
+                </ul>
+              </div>
+              <div class="inspector-codebox">
+                <div class="inspector-codebox-label">AUDIO PIPELINE // WASAPI + WHISPER</div>
+                <pre><span class="code-kw">WASAPI Capture</span> (48kHz f32)
+  <span class="code-dim">-&gt;</span> Resample 16kHz mono PCM
+  <span class="code-dim">-&gt;</span> VAD frame gate
+  <span class="code-dim">-&gt;</span> <span class="code-em">Whisper Local Decode</span>
+  <span class="code-dim">-&gt;</span> Axum Command Bus</pre>
+              </div>
+            </div>
           </div>
         </article>
 
-        <!-- 2. VoxelEngineRoblox -->
-        <article class="project-card" id="proj-voxel" data-tracks="all roblox">
-          <div class="card-header">
+        <!-- PROJECT 2: VoxelEngineRoblox -->
+        <article class="project-card" id="project-voxelengine" data-tracks="all roblox">
+          <div class="project-header">
             <div>
-              <div class="card-index">02 // TECHNICAL 3D PIPELINE</div>
-              <h3 class="card-title">VoxelEngineRoblox — Zero-Dependency Voxel-to-Roblox glTF Pipeline</h3>
+              <div class="project-kicker project-kicker-emerald">02 // PROCEDURAL 3D &amp; ROBLOX PIPELINE</div>
+              <h2 class="project-title">VoxelEngineRoblox — Procedural Voxel Worlds &amp; glTF Pipeline</h2>
+              <p class="project-subtitle">Zero-Dependency Node.js v24 ESM voxel meshing, baked Ambient Occlusion atlases, and glTF 2.0 (`.glb`) export engineered for Roblox Studio &amp; Rojo v7 workflows.</p>
             </div>
           </div>
 
-          <div class="badge-row">
-            <span class="badge accent">Node.js v24 ESM</span>
-            <span class="badge">0 Dependencies</span>
-            <span class="badge cyan">Baked AO 1024px</span>
-            <span class="badge">glTF 2.0 (.glb)</span>
-            <span class="badge">Rojo v7</span>
+          <div class="tag-row">
+            <span class="tag tag-emerald">Node.js v24 ESM</span>
+            <span class="tag tag-cyan">Zero-Dependency</span>
+            <span class="tag">Greedy Meshing</span>
+            <span class="tag">Baked AO Atlases</span>
+            <span class="tag">glTF 2.0 (.glb)</span>
+            <span class="tag">Roblox Studio + Rojo v7</span>
           </div>
 
-          <div class="voxel-stage" id="voxelStage">
-            <img class="voxel-img" src="assets/voxel_ao_hero.webp" alt="Voxel model rendered with Baked AO Atlas 1024px" />
-            <img class="voxel-img voxel-overlay" id="voxelOverlay" src="assets/voxel_flat_hero.webp" alt="Voxel model rendered with Flat Palette 512px" />
-
-            <span class="voxel-label left" id="voxelLeftLabel">Flat Palette 512px</span>
-            <span class="voxel-label right" id="voxelRightLabel">Baked AO Atlas 1024px</span>
-
-            <div class="voxel-divider" id="voxelDivider"></div>
-            <div class="voxel-handle" id="voxelHandle">&lt;|&gt;</div>
-            <input class="voxel-range" id="voxelRange" type="range" min="0" max="100" value="50" aria-label="Compare Flat Palette 512px vs Baked AO Atlas 1024px" />
-
-            <div class="voxel-single-view" id="voxelSingleView">
-              <img id="voxelSingleImg" src="assets/voxel_ao_hero.webp" alt="Voxel baked ambient occlusion inspection view" />
-              <span class="voxel-label right" id="voxelSingleLabel">AO Inspection View</span>
+          <div class="voxel-gallery" data-voxel-gallery>
+            <div class="voxel-stage">
+              <img
+                id="voxelHeroImg"
+                src="assets/voxel_world_map.webp"
+                alt="Panoramic Voxel World and Hub rendered in Roblox Studio"
+              />
+              <div class="voxel-caption-bar">
+                <span class="voxel-caption-title" id="voxelCaptionTitle">Panoramic Voxel World &amp; Hub</span>
+                <span class="voxel-caption-meta" id="voxelCaptionMeta">01 / 03 // IN-ENGINE ROBLOX RENDER</span>
+              </div>
             </div>
-          </div>
 
-          <div class="voxel-thumbs">
-            <button class="voxel-thumb active" type="button" data-voxel-view="compare" data-src="assets/voxel_ao_hero.webp" data-label="Hero Split Compare (512px vs 1024px AO)">
-              <img src="assets/voxel_ao_hero.webp" alt="Hero angle thumbnail" />
-              <div class="voxel-thumb-meta">
-                <div class="voxel-thumb-title">Hero Angle (Compare)</div>
-                <div class="voxel-thumb-sub">Interactive Before/After</div>
-              </div>
-            </button>
-            <button class="voxel-thumb" type="button" data-voxel-view="single" data-src="assets/voxel_ao_opp.webp" data-label="Opposite Angle — Baked AO Atlas 1024px">
-              <img src="assets/voxel_ao_opp.webp" alt="Opposite angle thumbnail" />
-              <div class="voxel-thumb-meta">
-                <div class="voxel-thumb-title">Opposite Angle</div>
-                <div class="voxel-thumb-sub">voxel_ao_opp.webp</div>
-              </div>
-            </button>
-            <button class="voxel-thumb" type="button" data-voxel-view="single" data-src="assets/voxel_ao_closeup.webp" data-label="Close-Up AO Crease Detail — 1024px">
-              <img src="assets/voxel_ao_closeup.webp" alt="Close-up AO thumbnail" />
-              <div class="voxel-thumb-meta">
-                <div class="voxel-thumb-title">Close-Up AO Detail</div>
-                <div class="voxel-thumb-sub">voxel_ao_closeup.webp</div>
-              </div>
-            </button>
+            <div class="voxel-thumbs" role="tablist" aria-label="VoxelEngineRoblox Screenshots">
+              <button
+                type="button"
+                class="voxel-thumb"
+                role="tab"
+                aria-selected="true"
+                data-voxel-src="assets/voxel_world_map.webp"
+                data-voxel-caption="Panoramic Voxel World &amp; Hub"
+                data-voxel-meta="01 / 03 // IN-ENGINE ROBLOX RENDER"
+              >
+                <div class="voxel-thumb-img-wrap">
+                  <img src="assets/voxel_world_map.webp" alt="Panoramic Voxel World and Hub thumbnail" loading="lazy" />
+                </div>
+                <span class="voxel-thumb-label">Panoramic Voxel World &amp; Hub</span>
+              </button>
+
+              <button
+                type="button"
+                class="voxel-thumb"
+                role="tab"
+                aria-selected="false"
+                data-voxel-src="assets/voxel_forest_biome.webp"
+                data-voxel-caption="In-Engine Voxel Forest Biome"
+                data-voxel-meta="02 / 03 // BIOME GENERATION &amp; CHUNK MESHING"
+              >
+                <div class="voxel-thumb-img-wrap">
+                  <img src="assets/voxel_forest_biome.webp" alt="In-Engine Voxel Forest Biome thumbnail" loading="lazy" />
+                </div>
+                <span class="voxel-thumb-label">In-Engine Voxel Forest Biome</span>
+              </button>
+
+              <button
+                type="button"
+                class="voxel-thumb"
+                role="tab"
+                aria-selected="false"
+                data-voxel-src="assets/voxel_dark_tower.webp"
+                data-voxel-caption="Central Dark Tower — Baked AO"
+                data-voxel-meta="03 / 03 // VERTEX &amp; ATLAS BAKED AMBIENT OCCLUSION"
+              >
+                <div class="voxel-thumb-img-wrap">
+                  <img src="assets/voxel_dark_tower.webp" alt="Central Dark Tower Baked AO thumbnail" loading="lazy" />
+                </div>
+                <span class="voxel-thumb-label">Central Dark Tower — Baked AO</span>
+              </button>
+            </div>
           </div>
         </article>
 
-        <!-- 3. 3D Low-Poly Game Asset Pack -->
-        <article class="project-card" id="proj-3dpack" data-tracks="all roblox">
-          <div class="card-header">
+        <!-- PROJECT 3: 3D Low-Poly Game Asset Pack -->
+        <article class="project-card" id="project-3d-pack" data-tracks="all roblox">
+          <div class="project-header">
             <div>
-              <div class="card-index">03 // GAME-READY 3D PRODUCTION</div>
-              <h3 class="card-title">Game-Ready Low-Poly 3D Packs — Weapons, Props &amp; Rigged R15</h3>
+              <div class="project-kicker project-kicker-emerald">03 // TECHNICAL 3D &amp; RIGGING</div>
+              <h2 class="project-title">3D Low-Poly Game Asset Pack</h2>
+              <p class="project-subtitle">Game-Ready Weapons, Props &amp; Rigged R15 Characters optimized for real-time frame budgets, clean edge flow, and direct Roblox Studio import.</p>
             </div>
           </div>
 
-          <div class="badge-row">
-            <span class="badge accent">Low-Poly</span>
-            <span class="badge">Clean Topology</span>
-            <span class="badge cyan">Rigged R15</span>
-            <span class="badge">UV Mapped</span>
-            <span class="badge">Roblox Studio Ready</span>
+          <div class="tag-row">
+            <span class="tag tag-emerald">Low-Poly</span>
+            <span class="tag">Clean Topology</span>
+            <span class="tag tag-cyan">Rigged R15</span>
+            <span class="tag">UV Mapped</span>
+            <span class="tag">Roblox Studio Ready</span>
           </div>
 
-          <div class="asset-controls">
+          <div class="asset-controls-bar">
             <div class="asset-tabs" role="tablist" aria-label="3D Asset Selector">
-              <button class="asset-tab active" type="button" data-asset="shotgun">Shotgun</button>
-              <button class="asset-tab" type="button" data-asset="potion">Frost Potion</button>
-              <button class="asset-tab" type="button" data-asset="deagle">Desert Eagle</button>
-              <button class="asset-tab" type="button" data-asset="awp">Golden AWP</button>
-              <button class="asset-tab" type="button" data-asset="crate">Loot Crate</button>
-              <button class="asset-tab" type="button" data-asset="r15">R15 Character</button>
+              <button type="button" class="asset-tab" role="tab" data-asset-id="shotgun" aria-selected="true">Shotgun</button>
+              <button type="button" class="asset-tab" role="tab" data-asset-id="potion" aria-selected="false">Frost Potion</button>
+              <button type="button" class="asset-tab" role="tab" data-asset-id="deagle" aria-selected="false">Desert Eagle</button>
+              <button type="button" class="asset-tab" role="tab" data-asset-id="awp" aria-selected="false">Golden AWP</button>
+              <button type="button" class="asset-tab" role="tab" data-asset-id="crate" aria-selected="false">Gift Crate</button>
+              <button type="button" class="asset-tab" role="tab" data-asset-id="r15" aria-selected="false">R15 Character</button>
             </div>
 
-            <button class="wire-toggle" id="assetToggleBtn" type="button">
-              Switch to Wireframe
-            </button>
-          </div>
-
-          <div class="asset-viewport">
-            <img id="assetViewportImg" src="assets/3d_shotgun_shaded.webp" alt="Shotgun low-poly shaded render" />
-            <span class="asset-mode-badge" id="assetModeBadge">SHADED // TOPOLOGY</span>
-          </div>
-
-          <div class="spec-strip">
-            <div class="spec-box">
-              <div class="spec-k">Tris</div>
-              <div class="spec-v" id="specTris">1,840</div>
-            </div>
-            <div class="spec-box">
-              <div class="spec-k">Rig</div>
-              <div class="spec-v" id="specRig">Pump + Trigger Bones</div>
-            </div>
-            <div class="spec-box">
-              <div class="spec-k">Format</div>
-              <div class="spec-v" id="specFormat">.fbx / .glb / .rbxm</div>
-            </div>
-            <div class="spec-box">
-              <div class="spec-k">Status</div>
-              <div class="spec-v ok" id="specStatus">Game-Ready</div>
-            </div>
-          </div>
-        </article>
-
-        <!-- 4. Kreq Studio Bot -->
-        <article class="project-card" id="proj-bot" data-tracks="all systems">
-          <div class="card-header">
-            <div>
-              <div class="card-index">04 // DISCORD INFRASTRUCTURE &amp; ESCROW</div>
-              <h3 class="card-title">Kreq Studio Bot — Commercial Discord Escrow, Tickets &amp; OAuth2</h3>
-            </div>
-
-            <div class="mode-switch" role="tablist" aria-label="Bot demo mode">
-              <button class="mode-btn active" type="button" data-bot-mode="video">Live Video Demo</button>
-              <button class="mode-btn" type="button" data-bot-mode="sandbox">Interactive Sandbox</button>
+            <div class="wire-toggle-group" id="wireToggleGroup" role="group" aria-label="Render mode">
+              <button type="button" class="wire-btn" data-wire-mode="shaded" aria-pressed="true">Shaded</button>
+              <button type="button" class="wire-btn" data-wire-mode="wireframe" aria-pressed="false">Wireframe</button>
             </div>
           </div>
 
-          <div class="badge-row">
-            <span class="badge accent">Discord.js v14</span>
-            <span class="badge">TypeScript</span>
-            <span class="badge">Slash Commands &amp; Modals</span>
-            <span class="badge cyan">HMAC-SHA256 Webhooks</span>
-            <span class="badge">Roblox Open Cloud</span>
-          </div>
-
-          <div class="fallback-notice" id="botVideoFallback">
-            Notice: assets/discord_bot_demo.mp4 is not uploaded yet — switched automatically to Interactive Sandbox.
-          </div>
-
-          <div class="bot-panel active" id="botPanelVideo">
-            <div class="video-frame">
-              <video id="discordDemoVideo" autoplay controls playsinline muted loop preload="metadata" src="assets/discord_bot_demo.mp4"></video>
+          <div class="asset-stage">
+            <div class="asset-viewport">
+              <img
+                id="assetHeroImg"
+                src="assets/3d_shotgun_shaded.webp"
+                alt="Low-Poly Shotgun 3D Asset Shaded Render"
+              />
+              <span class="asset-mode-badge" id="assetModeBadge">SHADED</span>
             </div>
-          </div>
 
-          <div class="bot-panel" id="botPanelSandbox">
-            <div class="discord-sandbox">
-              <div class="discord-channel">
-                <div class="discord-topbar">
-                  <div># client-portal <span>// Kreq Studio Server</span></div>
-                  <span>ONLINE</span>
-                </div>
-
-                <div class="discord-cmds">
-                  <button class="cmd-pill active" type="button" data-bot-cmd="ticket">/ticket</button>
-                  <button class="cmd-pill" type="button" data-bot-cmd="invoice">/invoice LTC $185</button>
-                  <button class="cmd-pill" type="button" data-bot-cmd="verify">/verify-roblox</button>
-                </div>
-
-                <div class="discord-feed">
-                  <div class="discord-msg-head">
-                    <div class="bot-avatar">KS</div>
-                    <span class="bot-name">Kreq Studio Bot</span>
-                    <span class="bot-app-tag">APP</span>
-                    <span class="bot-time" id="botMsgTime">Today at 14:22</span>
-                  </div>
-
-                  <div class="discord-embed" id="discordEmbed">
-                    <div class="embed-title" id="embedTitle">Commission Ticket #0418 Opened</div>
-                    <div class="embed-desc" id="embedDesc">
-                      Private channel provisioned with automated brief intake, NDA acknowledgment, and milestone tracker.
-                    </div>
-                    <div class="embed-fields" id="embedFields">
-                      <div>
-                        <div class="embed-field-k">Channel</div>
-                        <div class="embed-field-v">#ticket-0418-luau</div>
-                      </div>
-                      <div>
-                        <div class="embed-field-k">Status</div>
-                        <div class="embed-field-v">Awaiting Scope Lock</div>
-                      </div>
-                      <div>
-                        <div class="embed-field-k">Assigned Engineer</div>
-                        <div class="embed-field-v">@kreqwaii</div>
-                      </div>
-                      <div>
-                        <div class="embed-field-k">SLA Response</div>
-                        <div class="embed-field-v">&lt; 15 min</div>
-                      </div>
-                    </div>
-                    <div class="embed-footer" id="embedFooter">Kreq Escrow Engine // Audit ID: TKT-0418-9F2A</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="xray-console">
-                <div class="xray-head">
-                  <span>X-Ray Event Tracer</span>
-                  <span id="xrayLatency">42ms</span>
-                </div>
-                <div class="xray-logs" id="xrayLogs"></div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- 5. Roblox Luau --!strict Trade & Inventory System -->
-        <article class="project-card" id="proj-luau" data-tracks="all roblox">
-          <div class="card-header">
-            <div>
-              <div class="card-index">05 // SERVER-AUTHORITATIVE LUAU</div>
-              <h3 class="card-title">Server-Authoritative Luau --!strict Trade &amp; Inventory Framework</h3>
-            </div>
-          </div>
-
-          <div class="badge-row">
-            <span class="badge accent">Luau --!strict</span>
-            <span class="badge">Rojo v7</span>
-            <span class="badge cyan">Session-Lock Anti-Dupe</span>
-            <span class="badge">buffer Bit-Packing</span>
-            <span class="badge">60 FPS</span>
-          </div>
-
-          <div class="pipeline-steps" role="tablist" aria-label="Trade pipeline stages">
-            <button class="pipe-step active" type="button" data-pipe="1">
-              <div class="pipe-num">STEP 01</div>
-              <div class="pipe-name">1. Client Input</div>
-              <div class="pipe-brief">Intent-only RemoteEvent payload with rate-limit token.</div>
-            </button>
-            <button class="pipe-step" type="button" data-pipe="2">
-              <div class="pipe-num">STEP 02</div>
-              <div class="pipe-name">2. Server Sanity &amp; Lock</div>
-              <div class="pipe-brief">Ownership verification, GUID check, and session mutex.</div>
-            </button>
-            <button class="pipe-step" type="button" data-pipe="3">
-              <div class="pipe-num">STEP 03</div>
-              <div class="pipe-name">3. Atomic Commit &amp; buffer Sync</div>
-              <div class="pipe-brief">Single-transaction swap, DataStore flush, and packed delta.</div>
-            </button>
-          </div>
-
-          <div class="luau-grid">
-            <div class="luau-detail-card">
+            <div class="asset-details">
               <div>
-                <h4 class="inspector-title" id="pipeDetailTitle">1. Client Input — Zero-Trust Intent Dispatch</h4>
-                <p class="inspector-desc" id="pipeDetailDesc">
-                  The client never mutates inventory quantities or transmits item stats. It sends only a compact action opcode and target GUID over a typed RemoteEvent, guarded by a per-player token bucket to block spam and exploit fuzzing.
-                </p>
-                <ul class="inspector-points" id="pipeDetailPoints">
-                  <li>Strict runtime type guard rejects malformed tables or NaN/Inf numbers immediately.</li>
-                  <li>Per-player sliding window drops excess packets before allocation.</li>
-                  <li>Client UI renders optimistic pending state until server commit arrives.</li>
-                </ul>
+                <h4 id="assetTitle">Tactical Shotgun</h4>
+                <p id="assetDesc">Hard-surface low-poly weapon mesh with clean quad/tri topology, crisp silhouettes, and non-overlapping UV islands ready for first-person viewmodels.</p>
               </div>
-
-              <div class="profiler-box">
-                <div class="profiler-head">
-                  <span>MicroProfiler Frame Budget</span>
-                  <strong id="profilerMs">1.4 ms / 16.6 ms</strong>
+              <div class="asset-metrics">
+                <div class="metric-row">
+                  <span class="metric-label">BUDGET</span>
+                  <span class="metric-value" id="assetTris">Low-Poly Game Ready</span>
                 </div>
-                <div class="profiler-track">
-                  <div class="profiler-fill" id="profilerFill"></div>
+                <div class="metric-row">
+                  <span class="metric-label">TOPOLOGY</span>
+                  <span class="metric-value" id="assetTopo">Clean Manifold / UV Mapped</span>
                 </div>
-                <div class="profiler-stats">
-                  <span>Target: <strong>60 FPS</strong></span>
-                  <span>Network: <strong id="profilerNet">&lt; 11.2 KB/s</strong></span>
+                <div class="metric-row">
+                  <span class="metric-label">WIREFRAME</span>
+                  <span class="metric-value" id="assetWireStatus">Available (Toggle Above)</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-label">TARGET</span>
+                  <span class="metric-value" id="assetTarget">Roblox Studio (.fbx / .glb)</span>
                 </div>
               </div>
-            </div>
-
-            <div class="code-panel">
-              <div class="code-head">
-                <div>Types.luau // Public Type Contract</div>
-                <span>READ-ONLY</span>
-              </div>
-              <pre class="code-pre"><code><span class="tok-com">--!strict</span>
-<span class="tok-com">-- Exported contract only. Core anti-dupe implementation is private.</span>
-
-<span class="tok-kw">export type</span> <span class="tok-type">ItemGuid</span> = <span class="tok-type">string</span>
-
-<span class="tok-kw">export type</span> <span class="tok-type">ItemRecord</span> = {
-    guid: <span class="tok-type">ItemGuid</span>,
-    templateId: <span class="tok-type">number</span>,
-    quantity: <span class="tok-type">number</span>,
-    lockedBySession: <span class="tok-type">string</span>?,
-    revision: <span class="tok-type">number</span>,
-}
-
-<span class="tok-kw">export type</span> <span class="tok-type">TradeState</span> = <span class="tok-str">"Negotiating"</span> | <span class="tok-str">"Locked"</span> | <span class="tok-str">"Committing"</span> | <span class="tok-str">"Finalized"</span>
-
-<span class="tok-kw">export type</span> <span class="tok-type">TradeCommitResult</span> = {
-    ok: <span class="tok-type">boolean</span>,
-    txId: <span class="tok-type">string</span>,
-    packedDelta: <span class="tok-type">buffer</span>?,
-    rejectReason: <span class="tok-type">string</span>?,
-}
-
-<span class="tok-kw">return</span> {}</code></pre>
             </div>
           </div>
         </article>
 
-        <!-- 6. Gaming Storefront & Client Portal -->
-        <article class="project-card" id="proj-storefront" data-tracks="all web systems">
-          <div class="card-header">
+        <!-- PROJECT 4: Kreq Studio Bot -->
+        <article class="project-card" id="project-discord-bot" data-tracks="all systems">
+          <div class="project-header">
             <div>
-              <div class="card-index">06 // FULL-STACK COMMERCE &amp; PORTAL</div>
-              <h3 class="card-title">Digital Storefront &amp; Client Order Portal — USD &amp; Crypto Checkout</h3>
+              <div class="project-kicker">04 // COMMERCIAL AUTOMATION &amp; WEBHOOK SECURITY</div>
+              <h2 class="project-title">Kreq Studio Bot (Official Discord Bot)</h2>
+              <p class="project-subtitle">Production Discord.js v14 TypeScript Bot automating private client ticketing, cryptographic invoice verification, and Roblox Open Cloud identity linking.</p>
             </div>
-            <a class="btn-primary" href="storefront.html">
-              Launch Live Storefront Demo -&gt;
-            </a>
           </div>
 
-          <div class="badge-row">
-            <span class="badge accent">Interactive Web App</span>
-            <span class="badge">USD / LTC / USDT</span>
-            <span class="badge cyan">Live Order Tracker</span>
-            <span class="badge">3D Asset Catalog</span>
+          <div class="tag-row">
+            <span class="tag tag-cyan">Discord.js v14</span>
+            <span class="tag">TypeScript</span>
+            <span class="tag tag-emerald">HMAC-SHA256</span>
+            <span class="tag">LTC / USDT / USD QR</span>
+            <span class="tag">Roblox Open Cloud</span>
           </div>
 
-          <div class="browser-frame">
-            <div class="browser-bar">
-              <div class="browser-dots">
-                <i></i><i></i><i></i>
-              </div>
-              <div class="browser-url">https://kreqwaii.github.io/storefront.html</div>
+          <div class="bot-layout">
+            <div class="bot-video-wrap">
+              <video autoplay controls playsinline muted loop preload="auto" src="assets/discord_bot_demo.mp4" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.1);"></video>
             </div>
 
-            <div class="storefront-body">
-              <div class="store-thumbs">
-                <div class="store-item">
-                  <img src="assets/3d_deagle.webp" alt="Desert Eagle 3D asset catalog card" />
-                  <div class="store-item-info">
-                    <div class="store-item-name">Desert Eagle Pack</div>
-                    <div class="store-item-price">$24 USD / LTC</div>
-                  </div>
-                </div>
-                <div class="store-item">
-                  <img src="assets/3d_awp.webp" alt="Golden AWP 3D asset catalog card" />
-                  <div class="store-item-info">
-                    <div class="store-item-name">Golden AWP Rig</div>
-                    <div class="store-item-price">$35 USD / USDT</div>
-                  </div>
-                </div>
-                <div class="store-item">
-                  <img src="assets/3d_r15_hero.webp" alt="Rigged R15 character catalog card" />
-                  <div class="store-item-info">
-                    <div class="store-item-name">Rigged R15 Character</div>
-                    <div class="store-item-price">$48 USD / LTC</div>
-                  </div>
-                </div>
+            <div class="bot-features">
+              <div class="bot-feature-item">
+                <span class="bot-cmd">/ticket</span>
+                <h4>Structured Modal &amp; Private Channel Provisioning</h4>
+                <p>Captures project scope via native Discord modals, provisions permission-locked private channels, and logs transcripts cleanly on closure.</p>
               </div>
 
-              <div class="store-features">
-                <ul class="feature-list">
-                  <li><span class="check-mark">OK</span> Persistent Cart &amp; Bundle Pricing</li>
-                  <li><span class="check-mark">OK</span> Stripe Sandbox + LTC / USDT Checkout</li>
-                  <li><span class="check-mark">OK</span> Live Order Status Portal</li>
-                  <li><span class="check-mark">OK</span> Automated License Key Issue</li>
-                </ul>
+              <div class="bot-feature-item">
+                <span class="bot-cmd">/invoice</span>
+                <h4>LTC / USDT / USD QR + HMAC-SHA256 Auto-Role</h4>
+                <p>Generates payment QR payloads for LTC, USDT, and USD, verifies settlement webhooks using constant-time HMAC-SHA256 signatures, and triggers instant role grants.</p>
+              </div>
 
-                <a class="btn-primary" href="storefront.html" style="justify-content: center;">
-                  Launch Live Storefront Demo -&gt;
-                </a>
+              <div class="bot-feature-item">
+                <span class="bot-cmd">/verify-roblox</span>
+                <h4>Roblox Open Cloud Identity Flow</h4>
+                <p>Links Discord accounts to verified Roblox user IDs via Open Cloud APIs with tamper-resistant state nonces and automatic guild role synchronization.</p>
               </div>
             </div>
           </div>
         </article>
+
+        <!-- PROJECT 5: Roblox Luau Strict Trade & Inventory Script -->
+        <article class="project-card" id="project-luau-script" data-tracks="all roblox">
+          <div class="project-header">
+            <div>
+              <div class="project-kicker project-kicker-emerald">05 // SERVER-AUTHORITATIVE LUAU ARCHITECTURE</div>
+              <h2 class="project-title">Roblox Luau `--!strict` Trade &amp; Inventory Script</h2>
+              <p class="project-subtitle">Server-Authoritative Rojo v7 System engineered for zero item duplication, compact binary replication, and hardened RemoteEvent ingestion.</p>
+            </div>
+          </div>
+
+          <div class="tag-row">
+            <span class="tag tag-emerald">Luau --!strict</span>
+            <span class="tag">Session-Lock Anti-Dupe</span>
+            <span class="tag tag-cyan">buffer Bit-Packing &lt; 12 KB/s</span>
+            <span class="tag">Rate-Limited RemoteEvents</span>
+            <span class="tag">Rojo v7</span>
+          </div>
+
+          <div class="code-shell">
+            <div class="code-toolbar">
+              <div class="code-file-meta">
+                <span>TradeInventoryService.server.luau</span>
+                <span class="code-file-badge">--!strict</span>
+              </div>
+              <div class="code-actions">
+                <button type="button" class="btn btn-mono" id="toggleCodeExpandBtn" aria-expanded="false">Expand</button>
+                <button type="button" class="btn btn-emerald btn-mono" id="copyLuauBtn">Copy Full Script</button>
+              </div>
+            </div>
+            <pre id="luauScriptCode" class="code-viewer">--!strict
+
+local Players = game:GetService(&quot;Players&quot;)
+local ReplicatedStorage = game:GetService(&quot;ReplicatedStorage&quot;)
+local DataStoreService = game:GetService(&quot;DataStoreService&quot;)
+local HttpService = game:GetService(&quot;HttpService&quot;)
+local RunService = game:GetService(&quot;RunService&quot;)
+
+export type ItemId = string
+
+export type InventorySlot = {
+	itemId: ItemId,
+	quantity: number,
+	metadataVersion: number,
+	lockedByTradeId: string?,
+}
+
+export type TradeOffer = {
+	items: { [ItemId]: number },
+	confirmed: boolean,
+	offerVersion: number,
+}
+
+export type TradeState = &quot;Pending&quot; | &quot;Negotiating&quot; | &quot;Committing&quot; | &quot;Completed&quot; | &quot;Cancelled&quot;
+
+export type TradeSession = {
+	tradeId: string,
+	initiatorUserId: number,
+	recipientUserId: number,
+	state: TradeState,
+	offers: { [number]: TradeOffer },
+	version: number,
+	createdAt: number,
+	updatedAt: number,
+}
+
+export type DeltaOp = &quot;Set&quot; | &quot;Remove&quot;
+
+export type InventoryDeltaEntry = {
+	op: DeltaOp,
+	itemId: ItemId,
+	quantity: number,
+	metadataVersion: number,
+}
+
+export type ReplicationPacket = {
+	version: number,
+	timestamp: number,
+	payload: buffer,
+	byteLength: number,
+}
+
+export type ProfileSessionLock = {
+	serverId: string,
+	jobId: string,
+	acquiredAt: number,
+	heartbeatAt: number,
+	commitVersion: number,
+}
+
+type PersistedProfile = {
+	slots: { [ItemId]: InventorySlot },
+	commitVersion: number,
+	lock: ProfileSessionLock?,
+}
+
+type PlayerProfile = {
+	userId: number,
+	slots: { [ItemId]: InventorySlot },
+	commitVersion: number,
+	lock: ProfileSessionLock,
+	sessionActive: boolean,
+	committing: boolean,
+	pendingDeltas: { InventoryDeltaEntry },
+}
+
+type BandwidthWindow = {
+	windowStart: number,
+	bytesSent: number,
+}
+
+local DATASTORE_NAME = &quot;TradeInventoryProfiles_v1&quot;
+local REMOTE_FOLDER_NAME = &quot;TradeInventoryRemotes&quot;
+local PROTOCOL_VERSION = 1
+
+local OP_SET = 1
+local OP_REMOVE = 2
+
+local HEADER_BYTE_SIZE = 10
+local MAX_ITEM_ID_LENGTH = 64
+local MAX_STACK_QUANTITY = 1000000
+local MAX_METADATA_VERSION = 65535
+local MAX_SLOTS_PER_INVENTORY = 250
+local MAX_OFFER_DISTINCT_ITEMS = 12
+local MAX_DELTAS_PER_PACKET = 255
+
+local LOCK_STALE_SECONDS = 120
+local HEARTBEAT_INTERVAL_SECONDS = 30
+local TRADE_REQUEST_TIMEOUT_SECONDS = 30
+local RATE_LIMIT_COOLDOWN_SECONDS = 0.25
+local MAX_BYTES_PER_SECOND = 12000
+local FLUSH_INTERVAL_SECONDS = 0.1
+local MAX_DATASTORE_RETRIES = 4
+
+local SERVER_ID = HttpService:GenerateGUID(false)
+local JOB_ID = if game.JobId ~= &quot;&quot; then game.JobId else &quot;Studio_&quot; .. SERVER_ID
+
+local TradeInventoryServer = {}
+
+local profileStore: DataStore? = nil
+local initialized = false
+local shuttingDown = false
+
+local profiles: { [number]: PlayerProfile } = {}
+local activeTrades: { [string]: TradeSession } = {}
+local activeTradeByUserId: { [number]: string } = {}
+local rateLimits: { [number]: { [string]: number } } = {}
+local bandwidthWindows: { [number]: BandwidthWindow } = {}
+
+local tradeActionRemote: RemoteEvent
+local tradeStateRemote: RemoteEvent
+local inventoryDeltaRemote: RemoteEvent
+
+local function getDataStore(): DataStore?
+	if profileStore ~= nil then
+		return profileStore
+	end
+	local ok, store = pcall(function()
+		return DataStoreService:GetDataStore(DATASTORE_NAME)
+	end)
+	if ok and store ~= nil then
+		profileStore = store
+		return store
+	end
+	return nil
+end
+
+local function isValidItemId(value: unknown): boolean
+	if type(value) ~= &quot;string&quot; then
+		return false
+	end
+	local len = #value
+	if len &lt; 1 or len &gt; MAX_ITEM_ID_LENGTH then
+		return false
+	end
+	return string.match(value, &quot;^[%w_%-:.]+$&quot;) ~= nil
+end
+
+local function isValidIntInRange(value: unknown, minVal: number, maxVal: number): boolean
+	if type(value) ~= &quot;number&quot; then
+		return false
+	end
+	if value ~= value or value == math.huge or value == -math.huge then
+		return false
+	end
+	if math.floor(value) ~= value then
+		return false
+	end
+	return value &gt;= minVal and value &lt;= maxVal
+end
+
+local function isValidTradeId(value: unknown): boolean
+	if type(value) ~= &quot;string&quot; then
+		return false
+	end
+	local len = #value
+	return len &gt;= 8 and len &lt;= 64 and string.match(value, &quot;^[%w%-]+$&quot;) ~= nil
+end
+
+local function checkRateLimit(userId: number, action: string): boolean
+	local now = os.clock()
+	local bucket = rateLimits[userId]
+	if bucket == nil then
+		bucket = {}
+		rateLimits[userId] = bucket
+	end
+	local lastAt = bucket[action]
+	if lastAt ~= nil and (now - lastAt) &lt; RATE_LIMIT_COOLDOWN_SECONDS then
+		return false
+	end
+	bucket[action] = now
+	return true
+end
+
+local function canConsumeBandwidth(userId: number, byteCount: number): boolean
+	local now = os.clock()
+	local window = bandwidthWindows[userId]
+	if window == nil then
+		window = {
+			windowStart = now,
+			bytesSent = 0,
+		}
+		bandwidthWindows[userId] = window
+	end
+	if (now - window.windowStart) &gt;= 1.0 then
+		window.windowStart = now
+		window.bytesSent = 0
+	end
+	if (window.bytesSent + byteCount) &gt; MAX_BYTES_PER_SECOND then
+		return false
+	end
+	window.bytesSent += byteCount
+	return true
+end
+
+local function countTableKeys&lt;K, V&gt;(tbl: { [K]: V }): number
+	local count = 0
+	for _ in pairs(tbl) do
+		count += 1
+	end
+	return count
+end
+
+local function cloneSlots(source: { [ItemId]: InventorySlot }): { [ItemId]: InventorySlot }
+	local copy: { [ItemId]: InventorySlot } = {}
+	for itemId, slot in pairs(source) do
+		copy[itemId] = {
+			itemId = slot.itemId,
+			quantity = slot.quantity,
+			metadataVersion = slot.metadataVersion,
+			lockedByTradeId = slot.lockedByTradeId,
+		}
+	end
+	return copy
+end
+
+local function sanitizePersistedSlots(raw: unknown): { [ItemId]: InventorySlot }
+	local clean: { [ItemId]: InventorySlot } = {}
+	if type(raw) ~= &quot;table&quot; then
+		return clean
+	end
+	local count = 0
+	for key, value in pairs(raw :: { [unknown]: unknown }) do
+		if count &gt;= MAX_SLOTS_PER_INVENTORY then
+			break
+		end
+		if isValidItemId(key) and type(value) == &quot;table&quot; then
+			local slotTable = value :: { [string]: unknown }
+			local qty = slotTable.quantity
+			local metaVer = slotTable.metadataVersion
+			if isValidIntInRange(qty, 1, MAX_STACK_QUANTITY) then
+				local resolvedMeta = if isValidIntInRange(metaVer, 0, MAX_METADATA_VERSION)
+					then metaVer :: number
+					else 1
+				local id = key :: ItemId
+				clean[id] = {
+					itemId = id,
+					quantity = qty :: number,
+					metadataVersion = resolvedMeta,
+					lockedByTradeId = nil,
+				}
+				count += 1
+			end
+		end
+	end
+	return clean
+end
+
+local function serializeSlotsForStorage(slots: { [ItemId]: InventorySlot }): { [ItemId]: InventorySlot }
+	local output: { [ItemId]: InventorySlot } = {}
+	for itemId, slot in pairs(slots) do
+		if slot.quantity &gt; 0 then
+			output[itemId] = {
+				itemId = slot.itemId,
+				quantity = slot.quantity,
+				metadataVersion = slot.metadataVersion,
+				lockedByTradeId = nil,
+			}
+		end
+	end
+	return output
+end
+
+function TradeInventoryServer.packInventoryDelta(
+	commitVersion: number,
+	deltas: { InventoryDeltaEntry },
+	timestampOverride: number?
+): ReplicationPacket
+	local entryCount = math.min(#deltas, MAX_DELTAS_PER_PACKET)
+	local totalBytes = HEADER_BYTE_SIZE
+
+	for i = 1, entryCount do
+		local entry = deltas[i]
+		local idLen = math.min(#entry.itemId, MAX_ITEM_ID_LENGTH)
+		totalBytes += 2 + idLen
+		if entry.op == &quot;Set&quot; then
+			totalBytes += 6
+		end
+	end
+
+	local buf = buffer.create(totalBytes)
+	local now = if timestampOverride ~= nil then timestampOverride else os.time()
+
+	buffer.writeu8(buf, 0, PROTOCOL_VERSION)
+	buffer.writeu8(buf, 1, entryCount)
+	buffer.writeu32(buf, 2, math.max(0, math.floor(commitVersion)))
+	buffer.writeu32(buf, 6, math.max(0, math.floor(now)))
+
+	local offset = HEADER_BYTE_SIZE
+	for i = 1, entryCount do
+		local entry = deltas[i]
+		local idLen = math.min(#entry.itemId, MAX_ITEM_ID_LENGTH)
+		local opCode = if entry.op == &quot;Set&quot; then OP_SET else OP_REMOVE
+
+		buffer.writeu8(buf, offset, opCode)
+		offset += 1
+		buffer.writeu8(buf, offset, idLen)
+		offset += 1
+		buffer.writestring(buf, offset, entry.itemId, idLen)
+		offset += idLen
+
+		if opCode == OP_SET then
+			buffer.writeu32(buf, offset, math.clamp(math.floor(entry.quantity), 0, MAX_STACK_QUANTITY))
+			offset += 4
+			buffer.writeu16(buf, offset, math.clamp(math.floor(entry.metadataVersion), 0, MAX_METADATA_VERSION))
+			offset += 2
+		end
+	end
+
+	return {
+		version = commitVersion,
+		timestamp = now,
+		payload = buf,
+		byteLength = totalBytes,
+	}
+end
+
+function TradeInventoryServer.unpackInventoryDelta(buf: buffer): (number?, number?, { InventoryDeltaEntry }?)
+	local bufLen = buffer.len(buf)
+	if bufLen &lt; HEADER_BYTE_SIZE then
+		return nil, nil, nil
+	end
+
+	local proto = buffer.readu8(buf, 0)
+	if proto ~= PROTOCOL_VERSION then
+		return nil, nil, nil
+	end
+
+	local entryCount = buffer.readu8(buf, 1)
+	local commitVersion = buffer.readu32(buf, 2)
+	local timestamp = buffer.readu32(buf, 6)
+
+	local entries: { InventoryDeltaEntry } = table.create(entryCount)
+	local offset = HEADER_BYTE_SIZE
+
+	for _ = 1, entryCount do
+		if (offset + 2) &gt; bufLen then
+			return nil, nil, nil
+		end
+		local opCode = buffer.readu8(buf, offset)
+		offset += 1
+		local idLen = buffer.readu8(buf, offset)
+		offset += 1
+
+		if idLen &lt; 1 or idLen &gt; MAX_ITEM_ID_LENGTH or (offset + idLen) &gt; bufLen then
+			return nil, nil, nil
+		end
+		local itemId = buffer.readstring(buf, offset, idLen)
+		offset += idLen
+
+		if opCode == OP_SET then
+			if (offset + 6) &gt; bufLen then
+				return nil, nil, nil
+			end
+			local quantity = buffer.readu32(buf, offset)
+			offset += 4
+			local metadataVersion = buffer.readu16(buf, offset)
+			offset += 2
+			table.insert(entries, {
+				op = &quot;Set&quot;,
+				itemId = itemId,
+				quantity = quantity,
+				metadataVersion = metadataVersion,
+			})
+		elseif opCode == OP_REMOVE then
+			table.insert(entries, {
+				op = &quot;Remove&quot;,
+				itemId = itemId,
+				quantity = 0,
+				metadataVersion = 0,
+			})
+		else
+			return nil, nil, nil
+		end
+	end
+
+	return commitVersion, timestamp, entries
+end
+
+local function flushPendingDeltas(profile: PlayerProfile): boolean
+	if not profile.sessionActive then
+		return false
+	end
+	local count = #profile.pendingDeltas
+	if count == 0 then
+		return true
+	end
+
+	local player = Players:GetPlayerByUserId(profile.userId)
+	if player == nil then
+		return false
+	end
+
+	local batch: { InventoryDeltaEntry } = {}
+	local batchCount = math.min(count, MAX_DELTAS_PER_PACKET)
+	for i = 1, batchCount do
+		batch[i] = profile.pendingDeltas[i]
+	end
+
+	local packet = TradeInventoryServer.packInventoryDelta(profile.commitVersion, batch)
+	if not canConsumeBandwidth(profile.userId, packet.byteLength) then
+		return false
+	end
+
+	local remaining: { InventoryDeltaEntry } = {}
+	for i = batchCount + 1, count do
+		table.insert(remaining, profile.pendingDeltas[i])
+	end
+	profile.pendingDeltas = remaining
+
+	inventoryDeltaRemote:FireClient(player, packet.payload)
+	return true
+end
+
+local function enqueueFullSnapshot(profile: PlayerProfile)
+	table.clear(profile.pendingDeltas)
+	for itemId, slot in pairs(profile.slots) do
+		table.insert(profile.pendingDeltas, {
+			op = &quot;Set&quot;,
+			itemId = itemId,
+			quantity = slot.quantity,
+			metadataVersion = slot.metadataVersion,
+		})
+	end
+	flushPendingDeltas(profile)
+end
+
+local function buildClientTradeSnapshot(session: TradeSession): { [string]: unknown }
+	local offersCopy: { [number]: TradeOffer } = {}
+	for uid, offer in pairs(session.offers) do
+		local itemsCopy: { [ItemId]: number } = {}
+		for itemId, qty in pairs(offer.items) do
+			itemsCopy[itemId] = qty
+		end
+		offersCopy[uid] = {
+			items = itemsCopy,
+			confirmed = offer.confirmed,
+			offerVersion = offer.offerVersion,
+		}
+	end
+	return {
+		tradeId = session.tradeId,
+		initiatorUserId = session.initiatorUserId,
+		recipientUserId = session.recipientUserId,
+		state = session.state,
+		offers = offersCopy,
+		version = session.version,
+		updatedAt = session.updatedAt,
+	}
+end
+
+local function notifyTradeParticipants(session: TradeSession, reason: string?)
+	local snapshot = buildClientTradeSnapshot(session)
+	if reason ~= nil then
+		snapshot.reason = reason
+	end
+	local initiator = Players:GetPlayerByUserId(session.initiatorUserId)
+	if initiator ~= nil then
+		tradeStateRemote:FireClient(initiator, snapshot)
+	end
+	local recipient = Players:GetPlayerByUserId(session.recipientUserId)
+	if recipient ~= nil then
+		tradeStateRemote:FireClient(recipient, snapshot)
+	end
+end
+
+local function unlockSlotsForTrade(userId: number, tradeId: string)
+	local profile = profiles[userId]
+	if profile == nil then
+		return
+	end
+	for _, slot in pairs(profile.slots) do
+		if slot.lockedByTradeId == tradeId then
+			slot.lockedByTradeId = nil
+		end
+	end
+end
+
+local function cancelTradeInternal(session: TradeSession, reason: string)
+	if session.state == &quot;Completed&quot; or session.state == &quot;Cancelled&quot; then
+		return
+	end
+
+	session.state = &quot;Cancelled&quot;
+	session.version += 1
+	session.updatedAt = os.clock()
+
+	unlockSlotsForTrade(session.initiatorUserId, session.tradeId)
+	unlockSlotsForTrade(session.recipientUserId, session.tradeId)
+
+	if activeTradeByUserId[session.initiatorUserId] == session.tradeId then
+		activeTradeByUserId[session.initiatorUserId] = nil
+	end
+	if activeTradeByUserId[session.recipientUserId] == session.tradeId then
+		activeTradeByUserId[session.recipientUserId] = nil
+	end
+	activeTrades[session.tradeId] = nil
+
+	notifyTradeParticipants(session, reason)
+end
+
+local function persistProfileWithLock(profile: PlayerProfile, releaseLock: boolean): (boolean, string?)
+	local store = getDataStore()
+	if store == nil then
+		if RunService:IsStudio() then
+			profile.lock.heartbeatAt = os.time()
+			profile.lock.commitVersion = profile.commitVersion
+			return true, nil
+		end
+		return false, &quot;DataStoreUnavailable&quot;
+	end
+
+	local key = &quot;Player_&quot; .. tostring(profile.userId)
+	local now = os.time()
+	local serializedSlots = serializeSlotsForStorage(profile.slots)
+	local targetCommitVersion = profile.commitVersion
+	local abortReason: string? = nil
+
+	for attempt = 1, MAX_DATASTORE_RETRIES do
+		abortReason = nil
+		local ok, err = pcall(function()
+			store:UpdateAsync(key, function(existing: unknown): PersistedProfile?
+				local current = if type(existing) == &quot;table&quot; then existing :: { [string]: unknown } else nil
+				if current ~= nil and type(current.lock) == &quot;table&quot; then
+					local existingLock = current.lock :: { [string]: unknown }
+					if existingLock.serverId ~= SERVER_ID then
+						abortReason = &quot;SessionLockLost&quot;
+						return nil
+					end
+				end
+
+				if current ~= nil and type(current.commitVersion) == &quot;number&quot; then
+					if (current.commitVersion :: number) &gt; targetCommitVersion then
+						abortReason = &quot;StaleCommitVersion&quot;
+						return nil
+					end
+				end
+
+				local nextLock: ProfileSessionLock? = nil
+				if not releaseLock then
+					nextLock = {
+						serverId = SERVER_ID,
+						jobId = JOB_ID,
+						acquiredAt = profile.lock.acquiredAt,
+						heartbeatAt = now,
+						commitVersion = targetCommitVersion,
+					}
+				end
+
+				return {
+					slots = serializedSlots,
+					commitVersion = targetCommitVersion,
+					lock = nextLock,
+				}
+			end)
+		end)
+
+		if ok and abortReason == nil then
+			profile.lock.heartbeatAt = now
+			profile.lock.commitVersion = targetCommitVersion
+			return true, nil
+		end
+
+		if abortReason ~= nil then
+			return false, abortReason
+		end
+
+		if attempt &lt; MAX_DATASTORE_RETRIES then
+			task.wait(0.5 * (2 ^ (attempt - 1)))
+		else
+			return false, tostring(err)
+		end
+	end
+
+	return false, &quot;PersistenceFailed&quot;
+end
+
+local function acquireProfile(player: Player): PlayerProfile?
+	local userId = player.UserId
+	local store = getDataStore()
+	local now = os.time()
+
+	if store == nil then
+		if RunService:IsStudio() then
+			local studioProfile: PlayerProfile = {
+				userId = userId,
+				slots = {},
+				commitVersion = 1,
+				lock = {
+					serverId = SERVER_ID,
+					jobId = JOB_ID,
+					acquiredAt = now,
+					heartbeatAt = now,
+					commitVersion = 1,
+				},
+				sessionActive = true,
+				committing = false,
+				pendingDeltas = {},
+			}
+			profiles[userId] = studioProfile
+			enqueueFullSnapshot(studioProfile)
+			return studioProfile
+		end
+		player:Kick(&quot;Inventory service is temporarily unavailable. Please rejoin.&quot;)
+		return nil
+	end
+
+	local key = &quot;Player_&quot; .. tostring(userId)
+	local loadedData: PersistedProfile? = nil
+	local lockRejected = false
+
+	for attempt = 1, MAX_DATASTORE_RETRIES do
+		if player.Parent == nil then
+			return nil
+		end
+		lockRejected = false
+		now = os.time()
+
+		local ok = pcall(function()
+			local result = store:UpdateAsync(key, function(existing: unknown): PersistedProfile?
+				local current = if type(existing) == &quot;table&quot; then existing :: { [string]: unknown } else nil
+				if current ~= nil and type(current.lock) == &quot;table&quot; then
+					local existingLock = current.lock :: { [string]: unknown }
+					local ownerId = existingLock.serverId
+					local heartbeat = existingLock.heartbeatAt
+					if
+						type(ownerId) == &quot;string&quot;
+						and ownerId ~= SERVER_ID
+						and type(heartbeat) == &quot;number&quot;
+						and (now - heartbeat) &lt; LOCK_STALE_SECONDS
+					then
+						lockRejected = true
+						return nil
+					end
+				end
+
+				local slots = if current ~= nil then sanitizePersistedSlots(current.slots) else {}
+				local commitVersion = if current ~= nil and isValidIntInRange(current.commitVersion, 0, 2147483647)
+					then (current.commitVersion :: number)
+					else 0
+
+				local newLock: ProfileSessionLock = {
+					serverId = SERVER_ID,
+					jobId = JOB_ID,
+					acquiredAt = now,
+					heartbeatAt = now,
+					commitVersion = commitVersion,
+				}
+
+				return {
+					slots = slots,
+					commitVersion = commitVersion,
+					lock = newLock,
+				}
+			end)
+
+			if type(result) == &quot;table&quot; and not lockRejected then
+				loadedData = result :: PersistedProfile
+			end
+		end)
+
+		if ok and loadedData ~= nil then
+			break
+		end
+
+		if attempt &lt; MAX_DATASTORE_RETRIES then
+			task.wait(1.0 * attempt)
+		end
+	end
+
+	if player.Parent == nil then
+		return nil
+	end
+
+	if loadedData == nil or loadedData.lock == nil then
+		player:Kick(&quot;Your inventory session is still active on another server. Please wait a moment and rejoin.&quot;)
+		return nil
+	end
+
+	local profile: PlayerProfile = {
+		userId = userId,
+		slots = sanitizePersistedSlots(loadedData.slots),
+		commitVersion = loadedData.commitVersion,
+		lock = loadedData.lock,
+		sessionActive = true,
+		committing = false,
+		pendingDeltas = {},
+	}
+
+	profiles[userId] = profile
+	enqueueFullSnapshot(profile)
+	return profile
+end
+
+local function releaseProfile(userId: number)
+	local profile = profiles[userId]
+	if profile == nil then
+		return
+	end
+
+	local tradeId = activeTradeByUserId[userId]
+	if tradeId ~= nil then
+		local session = activeTrades[tradeId]
+		if session ~= nil then
+			cancelTradeInternal(session, &quot;ParticipantDisconnected&quot;)
+		end
+	end
+
+	profile.sessionActive = false
+	persistProfileWithLock(profile, true)
+
+	profiles[userId] = nil
+	rateLimits[userId] = nil
+	bandwidthWindows[userId] = nil
+end
+
+local function validateOfferOwnership(
+	profile: PlayerProfile,
+	offer: TradeOffer,
+	tradeId: string
+): (boolean, string?)
+	for itemId, offeredQty in pairs(offer.items) do
+		if not isValidItemId(itemId) or not isValidIntInRange(offeredQty, 1, MAX_STACK_QUANTITY) then
+			return false, &quot;InvalidOfferEntry&quot;
+		end
+		local slot = profile.slots[itemId]
+		if slot == nil or slot.quantity &lt; offeredQty then
+			return false, &quot;InsufficientItemOwnership&quot;
+		end
+		if slot.lockedByTradeId ~= nil and slot.lockedByTradeId ~= tradeId then
+			return false, &quot;ItemLockedByOtherTrade&quot;
+		end
+	end
+	return true, nil
+end
+
+local function validateIncomingCapacity(
+	receiver: PlayerProfile,
+	outgoingOffer: TradeOffer,
+	incomingOffer: TradeOffer
+): (boolean, string?)
+	local projectedCount = countTableKeys(receiver.slots)
+
+	for itemId, outQty in pairs(outgoingOffer.items) do
+		local slot = receiver.slots[itemId]
+		if slot ~= nil and slot.quantity == outQty then
+			projectedCount -= 1
+		end
+	end
+
+	for itemId, inQty in pairs(incomingOffer.items) do
+		local slot = receiver.slots[itemId]
+		local currentQty = if slot ~= nil then slot.quantity else 0
+		local outgoingQty = outgoingOffer.items[itemId] or 0
+		local remainingQty = currentQty - outgoingQty
+		if remainingQty &lt;= 0 then
+			projectedCount += 1
+		end
+		if (remainingQty + inQty) &gt; MAX_STACK_QUANTITY then
+			return false, &quot;RecipientStackOverflow&quot;
+		end
+	end
+
+	if projectedCount &gt; MAX_SLOTS_PER_INVENTORY then
+		return false, &quot;RecipientInventoryFull&quot;
+	end
+
+	return true, nil
+end
+
+local function applyTradeMutationToProfile(
+	profile: PlayerProfile,
+	outgoingOffer: TradeOffer,
+	incomingOffer: TradeOffer
+): { InventoryDeltaEntry }
+	local deltas: { InventoryDeltaEntry } = {}
+	local touched: { [ItemId]: boolean } = {}
+
+	for itemId, outQty in pairs(outgoingOffer.items) do
+		local slot = profile.slots[itemId]
+		if slot ~= nil then
+			slot.quantity -= outQty
+			slot.metadataVersion = (slot.metadataVersion % MAX_METADATA_VERSION) + 1
+			slot.lockedByTradeId = nil
+			touched[itemId] = true
+			if slot.quantity &lt;= 0 then
+				profile.slots[itemId] = nil
+			end
+		end
+	end
+
+	for itemId, inQty in pairs(incomingOffer.items) do
+		local slot = profile.slots[itemId]
+		if slot ~= nil then
+			slot.quantity += inQty
+			slot.metadataVersion = (slot.metadataVersion % MAX_METADATA_VERSION) + 1
+			slot.lockedByTradeId = nil
+		else
+			profile.slots[itemId] = {
+				itemId = itemId,
+				quantity = inQty,
+				metadataVersion = 1,
+				lockedByTradeId = nil,
+			}
+		end
+		touched[itemId] = true
+	end
+
+	for itemId in pairs(touched) do
+		local slot = profile.slots[itemId]
+		if slot ~= nil then
+			table.insert(deltas, {
+				op = &quot;Set&quot;,
+				itemId = itemId,
+				quantity = slot.quantity,
+				metadataVersion = slot.metadataVersion,
+			})
+		else
+			table.insert(deltas, {
+				op = &quot;Remove&quot;,
+				itemId = itemId,
+				quantity = 0,
+				metadataVersion = 0,
+			})
+		end
+	end
+
+	profile.commitVersion += 1
+	return deltas
+end
+
+local function commitTradeAtomic(session: TradeSession)
+	if session.state ~= &quot;Negotiating&quot; then
+		return
+	end
+
+	local profileA = profiles[session.initiatorUserId]
+	local profileB = profiles[session.recipientUserId]
+	local playerA = Players:GetPlayerByUserId(session.initiatorUserId)
+	local playerB = Players:GetPlayerByUserId(session.recipientUserId)
+
+	if
+		profileA == nil
+		or profileB == nil
+		or playerA == nil
+		or playerB == nil
+		or not profileA.sessionActive
+		or not profileB.sessionActive
+		or profileA.committing
+		or profileB.committing
+	then
+		cancelTradeInternal(session, &quot;SessionUnavailable&quot;)
+		return
+	end
+
+	if
+		activeTradeByUserId[session.initiatorUserId] ~= session.tradeId
+		or activeTradeByUserId[session.recipientUserId] ~= session.tradeId
+	then
+		cancelTradeInternal(session, &quot;TradeBindingMismatch&quot;)
+		return
+	end
+
+	local now = os.time()
+	if
+		profileA.lock.serverId ~= SERVER_ID
+		or profileB.lock.serverId ~= SERVER_ID
+		or (now - profileA.lock.heartbeatAt) &gt;= LOCK_STALE_SECONDS
+		or (now - profileB.lock.heartbeatAt) &gt;= LOCK_STALE_SECONDS
+	then
+		cancelTradeInternal(session, &quot;SessionLockExpired&quot;)
+		return
+	end
+
+	local offerA = session.offers[session.initiatorUserId]
+	local offerB = session.offers[session.recipientUserId]
+	if offerA == nil or offerB == nil or not offerA.confirmed or not offerB.confirmed then
+		return
+	end
+
+	session.state = &quot;Committing&quot;
+	profileA.committing = true
+	profileB.committing = true
+
+	local okA, errA = validateOfferOwnership(profileA, offerA, session.tradeId)
+	local okB, errB = validateOfferOwnership(profileB, offerB, session.tradeId)
+	if not okA or not okB then
+		profileA.committing = false
+		profileB.committing = false
+		session.state = &quot;Negotiating&quot;
+		cancelTradeInternal(session, errA or errB or &quot;OwnershipValidationFailed&quot;)
+		return
+	end
+
+	local capOkA, capErrA = validateIncomingCapacity(profileA, offerA, offerB)
+	local capOkB, capErrB = validateIncomingCapacity(profileB, offerB, offerA)
+	if not capOkA or not capOkB then
+		profileA.committing = false
+		profileB.committing = false
+		session.state = &quot;Negotiating&quot;
+		cancelTradeInternal(session, capErrA or capErrB or &quot;InventoryCapacityExceeded&quot;)
+		return
+	end
+
+	local snapshotSlotsA = cloneSlots(profileA.slots)
+	local snapshotVersionA = profileA.commitVersion
+	local snapshotSlotsB = cloneSlots(profileB.slots)
+	local snapshotVersionB = profileB.commitVersion
+
+	local deltasA = applyTradeMutationToProfile(profileA, offerA, offerB)
+	local deltasB = applyTradeMutationToProfile(profileB, offerB, offerA)
+
+	local savedA, saveErrA = persistProfileWithLock(profileA, false)
+	if not savedA then
+		profileA.slots = snapshotSlotsA
+		profileA.commitVersion = snapshotVersionA
+		profileB.slots = snapshotSlotsB
+		profileB.commitVersion = snapshotVersionB
+		profileA.committing = false
+		profileB.committing = false
+		session.state = &quot;Negotiating&quot;
+		cancelTradeInternal(session, saveErrA or &quot;CommitPersistenceFailedA&quot;)
+		enqueueFullSnapshot(profileA)
+		enqueueFullSnapshot(profileB)
+		return
+	end
+
+	local savedB, saveErrB = persistProfileWithLock(profileB, false)
+	if not savedB then
+		profileA.slots = snapshotSlotsA
+		profileA.commitVersion = snapshotVersionA + 1
+		profileB.slots = snapshotSlotsB
+		profileB.commitVersion = snapshotVersionB
+		persistProfileWithLock(profileA, false)
+		profileA.committing = false
+		profileB.committing = false
+		session.state = &quot;Negotiating&quot;
+		cancelTradeInternal(session, saveErrB or &quot;CommitPersistenceFailedB&quot;)
+		enqueueFullSnapshot(profileA)
+		enqueueFullSnapshot(profileB)
+		return
+	end
+
+	profileA.committing = false
+	profileB.committing = false
+
+	session.state = &quot;Completed&quot;
+	session.version += 1
+	session.updatedAt = os.clock()
+
+	activeTradeByUserId[session.initiatorUserId] = nil
+	activeTradeByUserId[session.recipientUserId] = nil
+	activeTrades[session.tradeId] = nil
+
+	for _, delta in ipairs(deltasA) do
+		table.insert(profileA.pendingDeltas, delta)
+	end
+	for _, delta in ipairs(deltasB) do
+		table.insert(profileB.pendingDeltas, delta)
+	end
+
+	flushPendingDeltas(profileA)
+	flushPendingDeltas(profileB)
+	notifyTradeParticipants(session, &quot;Completed&quot;)
+end
+
+local function handleRequestTrade(initiator: Player, targetUserIdRaw: unknown)
+	if not isValidIntInRange(targetUserIdRaw, 1, 9007199254740991) then
+		return
+	end
+	local targetUserId = targetUserIdRaw :: number
+	local initiatorUserId = initiator.UserId
+	if targetUserId == initiatorUserId then
+		return
+	end
+
+	local profileA = profiles[initiatorUserId]
+	local profileB = profiles[targetUserId]
+	local recipient = Players:GetPlayerByUserId(targetUserId)
+	if
+		profileA == nil
+		or profileB == nil
+		or recipient == nil
+		or not profileA.sessionActive
+		or not profileB.sessionActive
+		or profileA.committing
+		or profileB.committing
+	then
+		return
+	end
+
+	if activeTradeByUserId[initiatorUserId] ~= nil or activeTradeByUserId[targetUserId] ~= nil then
+		return
+	end
+
+	local tradeId = HttpService:GenerateGUID(false)
+	local now = os.clock()
+	local session: TradeSession = {
+		tradeId = tradeId,
+		initiatorUserId = initiatorUserId,
+		recipientUserId = targetUserId,
+		state = &quot;Pending&quot;,
+		offers = {
+			[initiatorUserId] = {
+				items = {},
+				confirmed = false,
+				offerVersion = 1,
+			},
+			[targetUserId] = {
+				items = {},
+				confirmed = false,
+				offerVersion = 1,
+			},
+		},
+		version = 1,
+		createdAt = now,
+		updatedAt = now,
+	}
+
+	activeTrades[tradeId] = session
+	activeTradeByUserId[initiatorUserId] = tradeId
+	activeTradeByUserId[targetUserId] = tradeId
+
+	notifyTradeParticipants(session, &quot;Requested&quot;)
+
+	task.delay(TRADE_REQUEST_TIMEOUT_SECONDS, function()
+		local current = activeTrades[tradeId]
+		if current ~= nil and current.state == &quot;Pending&quot; then
+			cancelTradeInternal(current, &quot;RequestTimedOut&quot;)
+		end
+	end)
+end
+
+local function handleRespondTrade(player: Player, tradeIdRaw: unknown, acceptRaw: unknown)
+	if not isValidTradeId(tradeIdRaw) or type(acceptRaw) ~= &quot;boolean&quot; then
+		return
+	end
+	local tradeId = tradeIdRaw :: string
+	local accept = acceptRaw :: boolean
+	local session = activeTrades[tradeId]
+	if session == nil or session.state ~= &quot;Pending&quot; then
+		return
+	end
+	if session.recipientUserId ~= player.UserId then
+		return
+	end
+
+	if not accept then
+		cancelTradeInternal(session, &quot;Declined&quot;)
+		return
+	end
+
+	session.state = &quot;Negotiating&quot;
+	session.version += 1
+	session.updatedAt = os.clock()
+	notifyTradeParticipants(session, &quot;Accepted&quot;)
+end
+
+local function handleUpdateOffer(player: Player, tradeIdRaw: unknown, itemIdRaw: unknown, quantityRaw: unknown)
+	if
+		not isValidTradeId(tradeIdRaw)
+		or not isValidItemId(itemIdRaw)
+		or not isValidIntInRange(quantityRaw, 0, MAX_STACK_QUANTITY)
+	then
+		return
+	end
+
+	local tradeId = tradeIdRaw :: string
+	local itemId = itemIdRaw :: ItemId
+	local quantity = quantityRaw :: number
+	local userId = player.UserId
+
+	local session = activeTrades[tradeId]
+	if session == nil or session.state ~= &quot;Negotiating&quot; then
+		return
+	end
+
+	local offer = session.offers[userId]
+	local profile = profiles[userId]
+	if offer == nil or profile == nil or not profile.sessionActive or profile.committing then
+		return
+	end
+
+	local slot = profile.slots[itemId]
+	if quantity == 0 then
+		if offer.items[itemId] == nil then
+			return
+		end
+		offer.items[itemId] = nil
+		if slot ~= nil and slot.lockedByTradeId == tradeId then
+			slot.lockedByTradeId = nil
+		end
+	else
+		if slot == nil or slot.quantity &lt; quantity then
+			return
+		end
+		if slot.lockedByTradeId ~= nil and slot.lockedByTradeId ~= tradeId then
+			return
+		end
+		if offer.items[itemId] == nil and countTableKeys(offer.items) &gt;= MAX_OFFER_DISTINCT_ITEMS then
+			return
+		end
+		offer.items[itemId] = quantity
+		slot.lockedByTradeId = tradeId
+	end
+
+	offer.offerVersion += 1
+	for _, participantOffer in pairs(session.offers) do
+		participantOffer.confirmed = false
+	end
+
+	session.version += 1
+	session.updatedAt = os.clock()
+	notifyTradeParticipants(session, &quot;OfferUpdated&quot;)
+end
+
+local function handleSetConfirm(player: Player, tradeIdRaw: unknown, confirmedRaw: unknown, expectedVersionRaw: unknown)
+	if
+		not isValidTradeId(tradeIdRaw)
+		or type(confirmedRaw) ~= &quot;boolean&quot;
+		or not isValidIntInRange(expectedVersionRaw, 1, 2147483647)
+	then
+		return
+	end
+
+	local tradeId = tradeIdRaw :: string
+	local confirmed = confirmedRaw :: boolean
+	local expectedVersion = expectedVersionRaw :: number
+	local userId = player.UserId
+
+	local session = activeTrades[tradeId]
+	if session == nil or session.state ~= &quot;Negotiating&quot; then
+		return
+	end
+	if session.version ~= expectedVersion then
+		return
+	end
+
+	local offer = session.offers[userId]
+	if offer == nil or offer.confirmed == confirmed then
+		return
+	end
+
+	offer.confirmed = confirmed
+	session.version += 1
+	session.updatedAt = os.clock()
+
+	local offerA = session.offers[session.initiatorUserId]
+	local offerB = session.offers[session.recipientUserId]
+	if offerA ~= nil and offerB ~= nil and offerA.confirmed and offerB.confirmed then
+		commitTradeAtomic(session)
+	else
+		notifyTradeParticipants(session, &quot;ConfirmationUpdated&quot;)
+	end
+end
+
+local function handleCancelTrade(player: Player, tradeIdRaw: unknown)
+	if not isValidTradeId(tradeIdRaw) then
+		return
+	end
+	local tradeId = tradeIdRaw :: string
+	local session = activeTrades[tradeId]
+	if session == nil then
+		return
+	end
+	if session.initiatorUserId ~= player.UserId and session.recipientUserId ~= player.UserId then
+		return
+	end
+	if session.state == &quot;Committing&quot; or session.state == &quot;Completed&quot; or session.state == &quot;Cancelled&quot; then
+		return
+	end
+	cancelTradeInternal(session, &quot;CancelledByParticipant&quot;)
+end
+
+local function onTradeActionReceived(player: Player, payload: unknown)
+	if type(payload) ~= &quot;table&quot; then
+		return
+	end
+
+	local data = payload :: { [string]: unknown }
+	local action = data.action
+	if type(action) ~= &quot;string&quot; then
+		return
+	end
+
+	if not checkRateLimit(player.UserId, action) then
+		return
+	end
+
+	if action == &quot;RequestTrade&quot; then
+		handleRequestTrade(player, data.targetUserId)
+	elseif action == &quot;RespondTrade&quot; then
+		handleRespondTrade(player, data.tradeId, data.accept)
+	elseif action == &quot;UpdateOffer&quot; then
+		handleUpdateOffer(player, data.tradeId, data.itemId, data.quantity)
+	elseif action == &quot;SetConfirm&quot; then
+		handleSetConfirm(player, data.tradeId, data.confirmed, data.expectedVersion)
+	elseif action == &quot;CancelTrade&quot; then
+		handleCancelTrade(player, data.tradeId)
+	end
+end
+
+local function ensureRemotes()
+	local folder = ReplicatedStorage:FindFirstChild(REMOTE_FOLDER_NAME)
+	if folder == nil or not folder:IsA(&quot;Folder&quot;) then
+		local newFolder = Instance.new(&quot;Folder&quot;)
+		newFolder.Name = REMOTE_FOLDER_NAME
+		newFolder.Parent = ReplicatedStorage
+		folder = newFolder
+	end
+
+	local function getOrCreateRemote(name: string): RemoteEvent
+		local existing = (folder :: Folder):FindFirstChild(name)
+		if existing ~= nil and existing:IsA(&quot;RemoteEvent&quot;) then
+			return existing
+		end
+		local remote = Instance.new(&quot;RemoteEvent&quot;)
+		remote.Name = name
+		remote.Parent = folder
+		return remote
+	end
+
+	tradeActionRemote = getOrCreateRemote(&quot;TradeAction&quot;)
+	tradeStateRemote = getOrCreateRemote(&quot;TradeStateChanged&quot;)
+	inventoryDeltaRemote = getOrCreateRemote(&quot;InventoryDelta&quot;)
+end
+
+local function startBackgroundLoops()
+	task.spawn(function()
+		while not shuttingDown do
+			task.wait(FLUSH_INTERVAL_SECONDS)
+			for _, profile in pairs(profiles) do
+				if profile.sessionActive and #profile.pendingDeltas &gt; 0 then
+					flushPendingDeltas(profile)
+				end
+			end
+		end
+	end)
+
+	task.spawn(function()
+		while not shuttingDown do
+			task.wait(HEARTBEAT_INTERVAL_SECONDS)
+			for userId, profile in pairs(profiles) do
+				if profile.sessionActive and not profile.committing then
+					local ok, err = persistProfileWithLock(profile, false)
+					if not ok and (err == &quot;SessionLockLost&quot; or err == &quot;StaleCommitVersion&quot;) then
+						profile.sessionActive = false
+						local player = Players:GetPlayerByUserId(userId)
+						if player ~= nil then
+							player:Kick(&quot;Inventory session lock expired. Please rejoin.&quot;)
+						end
+					end
+				end
+			end
+		end
+	end)
+end
+
+function TradeInventoryServer.GetInventorySnapshot(userId: number): { [ItemId]: InventorySlot }?
+	local profile = profiles[userId]
+	if profile == nil or not profile.sessionActive then
+		return nil
+	end
+	return cloneSlots(profile.slots)
+end
+
+function TradeInventoryServer.GrantItem(userId: number, itemId: ItemId, quantity: number): (boolean, string?)
+	if not isValidItemId(itemId) then
+		return false, &quot;InvalidItemId&quot;
+	end
+	if not isValidIntInRange(quantity, 1, MAX_STACK_QUANTITY) then
+		return false, &quot;InvalidQuantity&quot;
+	end
+
+	local profile = profiles[userId]
+	if profile == nil or not profile.sessionActive then
+		return false, &quot;ProfileNotLoaded&quot;
+	end
+	if profile.committing then
+		return false, &quot;ProfileBusyCommitting&quot;
+	end
+
+	local slot = profile.slots[itemId]
+	if slot ~= nil then
+		if (slot.quantity + quantity) &gt; MAX_STACK_QUANTITY then
+			return false, &quot;StackLimitExceeded&quot;
+		end
+		slot.quantity += quantity
+		slot.metadataVersion = (slot.metadataVersion % MAX_METADATA_VERSION) + 1
+	else
+		if countTableKeys(profile.slots) &gt;= MAX_SLOTS_PER_INVENTORY then
+			return false, &quot;InventoryFull&quot;
+		end
+		slot = {
+			itemId = itemId,
+			quantity = quantity,
+			metadataVersion = 1,
+			lockedByTradeId = nil,
+		}
+		profile.slots[itemId] = slot
+	end
+
+	profile.commitVersion += 1
+	table.insert(profile.pendingDeltas, {
+		op = &quot;Set&quot;,
+		itemId = itemId,
+		quantity = slot.quantity,
+		metadataVersion = slot.metadataVersion,
+	})
+	flushPendingDeltas(profile)
+	return true, nil
+end
+
+function TradeInventoryServer.RemoveItem(userId: number, itemId: ItemId, quantity: number): (boolean, string?)
+	if not isValidItemId(itemId) then
+		return false, &quot;InvalidItemId&quot;
+	end
+	if not isValidIntInRange(quantity, 1, MAX_STACK_QUANTITY) then
+		return false, &quot;InvalidQuantity&quot;
+	end
+
+	local profile = profiles[userId]
+	if profile == nil or not profile.sessionActive then
+		return false, &quot;ProfileNotLoaded&quot;
+	end
+	if profile.committing then
+		return false, &quot;ProfileBusyCommitting&quot;
+	end
+
+	local slot = profile.slots[itemId]
+	if slot == nil or slot.quantity &lt; quantity then
+		return false, &quot;InsufficientQuantity&quot;
+	end
+	if slot.lockedByTradeId ~= nil then
+		return false, &quot;ItemLockedInTrade&quot;
+	end
+
+	slot.quantity -= quantity
+	profile.commitVersion += 1
+
+	if slot.quantity &lt;= 0 then
+		profile.slots[itemId] = nil
+		table.insert(profile.pendingDeltas, {
+			op = &quot;Remove&quot;,
+			itemId = itemId,
+			quantity = 0,
+			metadataVersion = 0,
+		})
+	else
+		slot.metadataVersion = (slot.metadataVersion % MAX_METADATA_VERSION) + 1
+		table.insert(profile.pendingDeltas, {
+			op = &quot;Set&quot;,
+			itemId = itemId,
+			quantity = slot.quantity,
+			metadataVersion = slot.metadataVersion,
+		})
+	end
+
+	flushPendingDeltas(profile)
+	return true, nil
+end
+
+function TradeInventoryServer.Start()
+	if initialized then
+		return
+	end
+	initialized = true
+
+	ensureRemotes()
+	tradeActionRemote.OnServerEvent:Connect(onTradeActionReceived)
+
+	Players.PlayerAdded:Connect(function(player: Player)
+		task.spawn(acquireProfile, player)
+	end)
+
+	Players.PlayerRemoving:Connect(function(player: Player)
+		releaseProfile(player.UserId)
+	end)
+
+	for _, player in ipairs(Players:GetPlayers()) do
+		task.spawn(acquireProfile, player)
+	end
+
+	game:BindToClose(function()
+		shuttingDown = true
+		local userIds: { number } = {}
+		for userId in pairs(profiles) do
+			table.insert(userIds, userId)
+		end
+		for _, userId in ipairs(userIds) do
+			releaseProfile(userId)
+		end
+	end)
+
+	startBackgroundLoops()
+end
+
+return TradeInventoryServer</pre>
+          </div>
+        </article>
+
       </div>
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-left">
         <span>KREQ // SYSTEMS</span>
-        <span class="pay-badge">ACCEPTED: USD / LTC / USDT</span>
+        <span class="footer-sep">/</span>
+        <span>USD / LTC / USDT</span>
       </div>
-
       <div class="footer-right">
-        <a class="btn-secondary" href="https://github.com/Kreqwaii" target="_blank" rel="noopener">
-          https://github.com/Kreqwaii
-        </a>
-        <button class="discord-btn" type="button" data-copy-discord>
-          <span>@kreqwaii</span>
-          <span class="copy-tag">COPY</span>
-        </button>
+        <a href="https://github.com/Kreqwaii" target="_blank" rel="noopener noreferrer" class="btn btn-mono">https://github.com/Kreqwaii</a>
+        <button type="button" class="btn btn-emerald btn-mono" data-copy-discord="@kreqwaii">Copy @kreqwaii</button>
       </div>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite">
-    Copied <strong>@kreqwaii</strong> to clipboard
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText">Copied to clipboard</span>
   </div>
 
   <script>
     (function () {
       'use strict';
 
-      /* ---------------------------------------------------------
-         1. Toast & 1-Click Discord Copy
-      --------------------------------------------------------- */
-      const toastEl = document.getElementById('toast');
-      let toastTimer = null;
+      /* ---------- Toast & Clipboard ---------- */
+      var toastEl = document.getElementById('toast');
+      var toastTextEl = document.getElementById('toastText');
+      var toastTimer = null;
 
-      function showToast(htmlMessage) {
-        toastEl.innerHTML = htmlMessage;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastEl.classList.remove('show');
-        }, 2400);
+      function showToast(message) {
+        toastTextEl.textContent = message;
+        toastEl.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('is-visible');
+        }, 2200);
       }
 
-      function copyDiscordHandle() {
-        const handle = '@kreqwaii';
+      function copyText(text, successMsg) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(handle).then(
-            () => showToast('Copied <strong>@kreqwaii</strong> to clipboard'),
-            () => fallbackCopy(handle)
-          );
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg);
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
         } else {
-          fallbackCopy(handle);
+          fallbackCopy(text, successMsg);
         }
       }
 
-      function fallbackCopy(text) {
-        const ta = document.createElement('textarea');
+      function fallbackCopy(text, successMsg) {
+        var ta = document.createElement('textarea');
         ta.value = text;
+        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('Copied <strong>@kreqwaii</strong> to clipboard');
+          showToast(successMsg);
         } catch (err) {
-          showToast('Discord handle: <strong>@kreqwaii</strong>');
+          showToast('Copy failed — select manually');
         }
         document.body.removeChild(ta);
       }
 
-      document.querySelectorAll('[data-copy-discord]').forEach((btn) => {
-        btn.addEventListener('click', copyDiscordHandle);
+      document.querySelectorAll('[data-copy-discord]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var handle = btn.getAttribute('data-copy-discord') || '@kreqwaii';
+          copyText(handle, 'Copied Discord handle: ' + handle);
+        });
       });
 
-      /* ---------------------------------------------------------
-         2. Role-Scoped Hash Routing (#all, #roblox, #systems, #web)
-      --------------------------------------------------------- */
-      const ROUTES = {
+      /* ---------- Role-Scoped Hash Routing ---------- */
+      var TRACK_CONFIG = {
         all: {
-          title: 'Systems, Roblox & Game Tech Engineer',
-          subtitle: 'Production engineering across Rust local-first tooling, server-authoritative Roblox Luau architectures, zero-dependency 3D asset pipelines, commercial Discord escrow bots, and interactive web storefronts.',
-          heading: 'Selected Engineering Systems',
-          order: ['proj-harness', 'proj-voxel', 'proj-3dpack', 'proj-bot', 'proj-luau', 'proj-storefront']
+          eyebrow: 'SYSTEMS ENGINEERING // ROBLOX TECH // TOOLING',
+          headline: 'Systems, Roblox & Game Tech Engineer',
+          desc: 'Building deterministic Rust orchestration runtimes, zero-dependency procedural voxel pipelines, server-authoritative Luau systems, and production Discord automation.',
+          showHarnessHeroBtn: true
         },
         roblox: {
-          title: 'Roblox Luau Systems & Technical 3D Engineer',
-          subtitle: 'Zero-dependency voxel-to-glTF pipelines, strict server-authoritative Luau frameworks with session-lock anti-dupe protection, and clean game-ready low-poly 3D asset packs.',
-          heading: 'Roblox & Technical 3D Systems',
-          order: ['proj-voxel', 'proj-luau', 'proj-3dpack']
+          eyebrow: 'ROBLOX LUAU // PROCEDURAL 3D // ROJO V7',
+          headline: 'Roblox Luau Systems & Technical 3D Engineer',
+          desc: 'Engineering zero-dependency voxel-to-glTF pipelines, game-ready low-poly & rigged R15 assets, and server-authoritative --!strict Luau architectures with binary replication.',
+          showHarnessHeroBtn: false
         },
         systems: {
-          title: 'Rust Systems, Discord Bots & Automation Engineer',
-          subtitle: 'Local-first Rust/Axum orchestration workbenches, commercial Discord escrow and OAuth2 bots with HMAC-SHA256 webhook verification, and integrated commerce portals.',
-          heading: 'Systems, Bots & Automation',
-          order: ['proj-harness', 'proj-bot', 'proj-storefront']
-        },
-        web: {
-          title: 'Full-Stack Web & Interactive Storefront Engineer',
-          subtitle: 'Interactive digital storefronts with USD/LTC/USDT checkout flows, live order tracking portals, and high-throughput React + TypeScript engineering workbenches.',
-          heading: 'Web & Interactive Storefronts',
-          order: ['proj-storefront', 'proj-harness']
+          eyebrow: 'RUST / AXUM // SQLITE WAL // DISCORD.JS V14',
+          headline: 'Rust Systems & Discord Bot Engineer',
+          desc: 'Designing local-first AI agent orchestration in Rust/Axum, shadow-Git checkpointing, Cloudflare edge tunnels, and cryptographically verified Discord.js v14 TypeScript bots.',
+          showHarnessHeroBtn: true
         }
       };
 
-      const heroTitle = document.getElementById('heroTitle');
-      const heroSubtitle = document.getElementById('heroSubtitle');
-      const heroRouteTag = document.getElementById('heroRouteTag');
-      const projectsHeading = document.getElementById('projectsHeading');
-      const projectsCount = document.getElementById('projectsCount');
-      const projectsGrid = document.getElementById('projectsGrid');
-      const navTabs = document.querySelectorAll('.nav-tab');
+      var heroEyebrow = document.getElementById('heroEyebrow');
+      var heroHeadline = document.getElementById('heroHeadline');
+      var heroDesc = document.getElementById('heroDesc');
+      var heroHarnessBtn = document.getElementById('heroHarnessBtn');
+      var trackMeta = document.getElementById('trackMeta');
+      var trackTabs = document.querySelectorAll('.track-tab');
+      var projectCards = document.querySelectorAll('.project-card');
 
-      function applyRoute(routeKey, updateHash) {
-        const key = ROUTES[routeKey] ? routeKey : 'all';
-        const cfg = ROUTES[key];
-
-        if (updateHash && window.location.hash !== '#' + key) {
-          history.replaceState(null, '', '#' + key);
+      function normalizeTrack(hashStr) {
+        var cleaned = (hashStr || '').replace(/^#/, '').toLowerCase();
+        if (cleaned === 'roblox' || cleaned === 'systems' || cleaned === 'all') {
+          return cleaned;
         }
-
-        heroTitle.textContent = cfg.title;
-        heroSubtitle.textContent = cfg.subtitle;
-        heroRouteTag.textContent = 'VIEW: #' + key;
-        projectsHeading.textContent = cfg.heading;
-
-        navTabs.forEach((tab) => {
-          tab.classList.toggle('active', tab.dataset.route === key);
-        });
-
-        const allCards = Array.from(projectsGrid.querySelectorAll('.project-card'));
-        const visibleSet = new Set(cfg.order);
-
-        allCards.forEach((card) => {
-          card.classList.toggle('hidden', !visibleSet.has(card.id));
-        });
-
-        cfg.order.forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) projectsGrid.appendChild(el);
-        });
-
-        projectsCount.textContent = 'Showing ' + cfg.order.length + ' of 6 projects';
+        return 'all';
       }
 
-      function readHashRoute() {
-        const raw = (window.location.hash || '#all').replace('#', '').toLowerCase();
-        return ROUTES[raw] ? raw : 'all';
-      }
+      function applyTrack(track, updateHash) {
+        var cfg = TRACK_CONFIG[track] || TRACK_CONFIG.all;
 
-      navTabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          applyRoute(tab.dataset.route, true);
+        heroEyebrow.textContent = cfg.eyebrow;
+        heroHeadline.textContent = cfg.headline;
+        heroDesc.textContent = cfg.desc;
+        heroHarnessBtn.style.display = cfg.showHarnessHeroBtn ? '' : 'none';
+
+        trackTabs.forEach(function (tab) {
+          var isSelected = tab.getAttribute('data-track') === track;
+          tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
         });
-      });
 
-      document.querySelector('.brand').addEventListener('click', (e) => {
-        e.preventDefault();
-        applyRoute('all', true);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
-      window.addEventListener('hashchange', () => {
-        applyRoute(readHashRoute(), false);
-      });
-
-      applyRoute(readHashRoute(), false);
-
-      /* ---------------------------------------------------------
-         3. Project 1: Harness2000 4-Tab Architecture Inspector
-      --------------------------------------------------------- */
-      const HARNESS_TABS = {
-        rewind: {
-          code: 'MOD-01',
-          title: 'Dual-Layer Turn & Tool-Call Rollback',
-          desc: 'Deterministic filesystem state recovery via an isolated shadow-git repository paired with refcounted binary backups, allowing instant rollback of an entire conversation turn or a single misbehaving tool call without polluting the user\'s primary Git history.',
-          points: [
-            'Isolated shadow index tracks untracked, modified, and deleted workspace files atomically.',
-            'Content-addressed refcounted binary store protects large non-text assets from bloat.',
-            'Zero interference with user Git branches, staging areas, or commit hooks.'
-          ],
-          telemetry: [
-            ['Rollback Scope', 'Turn / Single Tool'],
-            ['Storage Engine', 'Shadow-Git + Refcount'],
-            ['State Durability', 'SQLite WAL'],
-            ['Git Pollution', '0 bytes']
-          ]
-        },
-        swarm: {
-          code: 'MOD-02',
-          title: 'Concurrent Multi-Agent Swarm Orchestrator',
-          desc: 'High-concurrency Rust runtime executing parallel tool calls through Tokio JoinSet with a deadlock-free round-robin SubagentSlotPermit scheduler and a 0-FPS-when-idle Canvas topology graph.',
-          points: [
-            'Tokio JoinSet dispatches independent file, shell, and MCP calls concurrently.',
-            'Round-robin SubagentSlotPermit guarantees fair scheduling and eliminates starvation.',
-            'Demand-driven Canvas graph renders live agent edges and drops to 0 FPS when idle.'
-          ],
-          telemetry: [
-            ['Concurrency', 'Tokio JoinSet'],
-            ['Arbitration', 'SubagentSlotPermit'],
-            ['Graph Overhead', '0 FPS when idle'],
-            ['Deadlock Risk', 'Eliminated']
-          ]
-        },
-        tunnel: {
-          code: 'MOD-03',
-          title: 'Binary-Framed Cloudflare Workers Tunnel',
-          desc: 'Low-latency dual-priority WebSocket tunnel routing remote browser clients into the local Axum runtime through Cloudflare Workers, secured by PIN verification, HttpOnly HMAC cookies, and an integrated localhost reverse proxy.',
-          points: [
-            'Dual-priority binary framing keeps interactive UI streams responsive under heavy payload transfer.',
-            'PIN challenge issues HttpOnly HMAC-signed session cookies with strict origin checks.',
-            'Built-in localhost reverse proxy exposes dev servers cleanly without opening router ports.'
-          ],
-          telemetry: [
-            ['Transport', 'Binary WS (Dual-Prio)'],
-            ['Auth Layer', 'PIN + HttpOnly HMAC'],
-            ['Edge Relay', 'Cloudflare Workers'],
-            ['Proxy Target', 'Localhost Reverse Proxy']
-          ]
-        },
-        runtime: {
-          code: 'MOD-04',
-          title: 'Native Windows Process & Voice Runtime',
-          desc: 'Hardened native execution environment using Windows Job Objects (KILL_ON_JOB_CLOSE) to prevent orphaned child processes, a warm PowerShell pool for instant commands, stdio/HTTP MCP clients, and GPU-accelerated WASAPI + Whisper STT.',
-          points: [
-            'Windows Job Objects terminate entire subprocess trees cleanly on shutdown or abort.',
-            'Warm PowerShell pool cuts shell startup latency from hundreds of milliseconds to near-instant.',
-            'Unified stdio/HTTP MCP client plus local GPU Whisper speech-to-text via WASAPI capture.'
-          ],
-          telemetry: [
-            ['Process Isolation', 'KILL_ON_JOB_CLOSE'],
-            ['Shell Pool', 'Warm PowerShell'],
-            ['Tool Protocol', 'stdio / HTTP MCP'],
-            ['Voice Pipeline', 'WASAPI + GPU Whisper']
-          ]
-        }
-      };
-
-      const harnessTitle = document.getElementById('harnessTitle');
-      const harnessDesc = document.getElementById('harnessDesc');
-      const harnessPoints = document.getElementById('harnessPoints');
-      const harnessModCode = document.getElementById('harnessModCode');
-      const harnessTelemetry = document.getElementById('harnessTelemetry');
-
-      document.querySelectorAll('[data-harness-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const data = HARNESS_TABS[btn.dataset.harnessTab];
-          if (!data) return;
-
-          document.querySelectorAll('[data-harness-tab]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-
-          harnessTitle.textContent = data.title;
-          harnessDesc.textContent = data.desc;
-          harnessModCode.textContent = data.code;
-          harnessPoints.innerHTML = data.points.map((p) => '<li>' + p + '</li>').join('');
-          harnessTelemetry.innerHTML = data.telemetry
-            .map(([k, v]) => '<div class="telemetry-row"><span class="telemetry-key">' + k + '</span><span class="telemetry-val">' + v + '</span></div>')
-            .join('');
+        var visibleCount = 0;
+        projectCards.forEach(function (card) {
+          var tracks = (card.getAttribute('data-tracks') || '').split(/\s+/);
+          var matches = tracks.indexOf(track) !== -1;
+          card.classList.toggle('is-hidden', !matches);
+          if (matches) visibleCount += 1;
         });
-      });
 
-      /* ---------------------------------------------------------
-         4. Project 2: VoxelEngineRoblox Before/After Slider + Angles
-      --------------------------------------------------------- */
-      const voxelRange = document.getElementById('voxelRange');
-      const voxelOverlay = document.getElementById('voxelOverlay');
-      const voxelDivider = document.getElementById('voxelDivider');
-      const voxelHandle = document.getElementById('voxelHandle');
-      const voxelSingleView = document.getElementById('voxelSingleView');
-      const voxelSingleImg = document.getElementById('voxelSingleImg');
-      const voxelSingleLabel = document.getElementById('voxelSingleLabel');
+        trackMeta.innerHTML = 'Showing <strong>' + visibleCount + '</strong> ' + (visibleCount === 1 ? 'project' : 'projects');
 
-      function updateVoxelSlider(val) {
-        const pct = Math.max(0, Math.min(100, Number(val)));
-        voxelOverlay.style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
-        voxelDivider.style.left = pct + '%';
-        voxelHandle.style.left = pct + '%';
-      }
-
-      voxelRange.addEventListener('input', (e) => {
-        updateVoxelSlider(e.target.value);
-      });
-
-      document.querySelectorAll('[data-voxel-view]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-voxel-view]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-
-          if (btn.dataset.voxelView === 'compare') {
-            voxelSingleView.classList.remove('active');
-          } else {
-            voxelSingleImg.src = btn.dataset.src;
-            voxelSingleLabel.textContent = btn.dataset.label;
-            voxelSingleView.classList.add('active');
+        if (updateHash) {
+          var targetHash = '#' + track;
+          if (window.location.hash !== targetHash) {
+            history.replaceState(null, '', targetHash);
           }
+        }
+      }
+
+      trackTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var track = tab.getAttribute('data-track');
+          applyTrack(track, true);
         });
       });
 
-      /* ---------------------------------------------------------
-         5. Project 3: 3D Low-Poly Game Asset Pack
-      --------------------------------------------------------- */
-      const ASSETS_3D = {
+      window.addEventListener('hashchange', function () {
+        applyTrack(normalizeTrack(window.location.hash), false);
+      });
+
+      applyTrack(normalizeTrack(window.location.hash), false);
+
+      /* ---------- Project 1: Harness2000 Architecture Inspector ---------- */
+      var inspectorRoot = document.querySelector('[data-inspector]');
+      if (inspectorRoot) {
+        var iTabs = inspectorRoot.querySelectorAll('[data-inspector-tab]');
+        var iPanels = inspectorRoot.querySelectorAll('[data-inspector-panel]');
+
+        iTabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            var target = tab.getAttribute('data-inspector-tab');
+            iTabs.forEach(function (t) {
+              t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+            });
+            iPanels.forEach(function (panel) {
+              panel.classList.toggle('is-active', panel.getAttribute('data-inspector-panel') === target);
+            });
+          });
+        });
+      }
+
+      /* ---------- Project 2: VoxelEngine 16:9 Screenshot Gallery ---------- */
+      var voxelHeroImg = document.getElementById('voxelHeroImg');
+      var voxelCaptionTitle = document.getElementById('voxelCaptionTitle');
+      var voxelCaptionMeta = document.getElementById('voxelCaptionMeta');
+      var voxelThumbs = document.querySelectorAll('.voxel-thumb');
+
+      voxelThumbs.forEach(function (thumb) {
+        thumb.addEventListener('click', function () {
+          if (thumb.getAttribute('aria-selected') === 'true') return;
+
+          var src = thumb.getAttribute('data-voxel-src');
+          var caption = thumb.getAttribute('data-voxel-caption');
+          var meta = thumb.getAttribute('data-voxel-meta');
+
+          voxelThumbs.forEach(function (t) {
+            t.setAttribute('aria-selected', t === thumb ? 'true' : 'false');
+          });
+
+          voxelHeroImg.classList.add('is-swapping');
+          setTimeout(function () {
+            voxelHeroImg.src = src;
+            voxelHeroImg.alt = caption;
+            voxelCaptionTitle.textContent = caption;
+            voxelCaptionMeta.textContent = meta;
+            voxelHeroImg.classList.remove('is-swapping');
+          }, 110);
+        });
+      });
+
+      /* ---------- Project 3: 3D Low-Poly Game Asset Pack ---------- */
+      var ASSETS = {
         shotgun: {
-          primary: 'assets/3d_shotgun_shaded.webp',
-          altSrc: 'assets/3d_shotgun_wire.webp',
-          primaryBadge: 'SHADED // TOPOLOGY',
-          altBadge: 'WIREFRAME // CLEAN QUADS',
-          toggleLabelPrimary: 'Switch to Wireframe',
-          toggleLabelAlt: 'Switch to Shaded',
-          tris: '1,840',
-          rig: 'Pump + Trigger Bones',
-          format: '.fbx / .glb / .rbxm',
-          status: 'Game-Ready'
+          title: 'Tactical Shotgun',
+          desc: 'Hard-surface low-poly weapon mesh with clean quad/tri topology, crisp silhouettes, and non-overlapping UV islands ready for first-person viewmodels.',
+          shaded: 'assets/3d_shotgun_shaded.webp',
+          wireframe: 'assets/3d_shotgun_wire.webp',
+          tris: 'Low-Poly Game Ready',
+          topo: 'Clean Manifold / UV Mapped',
+          target: 'Roblox Studio (.fbx / .glb)'
         },
         potion: {
-          primary: 'assets/3d_potion_shaded.webp',
-          altSrc: 'assets/3d_potion_wire.webp',
-          primaryBadge: 'SHADED // STYLIZED PROP',
-          altBadge: 'WIREFRAME // CLEAN TOPOLOGY',
-          toggleLabelPrimary: 'Switch to Wireframe',
-          toggleLabelAlt: 'Switch to Shaded',
-          tris: '640',
-          rig: 'Static Mesh + Socket',
-          format: '.fbx / .glb / .rbxm',
-          status: 'Game-Ready'
+          title: 'Frost Potion',
+          desc: 'Stylized fantasy consumable prop featuring clean beveled facets, separated glass/liquid material zones, and optimized geometry for inventory icons or world pickups.',
+          shaded: 'assets/3d_potion_shaded.webp',
+          wireframe: 'assets/3d_potion_wire.webp',
+          tris: 'Low-Poly Prop Budget',
+          topo: 'Clean Manifold / UV Mapped',
+          target: 'Roblox Studio (.fbx / .glb)'
         },
         deagle: {
-          primary: 'assets/3d_deagle.webp',
-          altSrc: null,
-          primaryBadge: 'SHADED // SIDEARM',
-          tris: '1,420',
-          rig: 'Slide + Mag + Trigger',
-          format: '.fbx / .glb / .rbxm',
-          status: 'Game-Ready'
+          title: 'Desert Eagle',
+          desc: 'Compact low-poly sidearm modeled with sharp hard-surface chamfers, distinct slide/grip separation for reload animation rigs, and efficient UV packing.',
+          shaded: 'assets/3d_deagle.webp',
+          wireframe: null,
+          tris: 'Low-Poly Weapon Budget',
+          topo: 'Clean Hard-Surface / UV Mapped',
+          target: 'Roblox Studio (.fbx / .glb)'
         },
         awp: {
-          primary: 'assets/3d_awp.webp',
-          altSrc: null,
-          primaryBadge: 'SHADED // SNIPER RIFLE',
-          tris: '2,310',
-          rig: 'Bolt + Mag + Scope',
-          format: '.fbx / .glb / .rbxm',
-          status: 'Game-Ready'
+          title: 'Golden AWP',
+          desc: 'Bolt-action sniper rifle built to a strict 1,780-triangle budget with scope, bipod, and barrel proportions tuned for competitive FPS clarity.',
+          shaded: 'assets/3d_awp.webp',
+          wireframe: null,
+          tris: '1,780 Tris',
+          topo: 'Clean Hard-Surface / UV Mapped',
+          target: 'Roblox Studio (.fbx / .glb)'
         },
         crate: {
-          primary: 'assets/3d_crate.webp',
-          altSrc: null,
-          primaryBadge: 'SHADED // ENVIRONMENT PROP',
-          tris: '512',
-          rig: 'Hinged Lid Pivot',
-          format: '.fbx / .glb / .rbxm',
-          status: 'Game-Ready'
+          title: 'Gift Crate',
+          desc: 'Interactive environment and reward prop at 1,200 triangles, structured with clean lid/base separation for opening animations and particle emitters.',
+          shaded: 'assets/3d_crate.webp',
+          wireframe: null,
+          tris: '1,200 Tris',
+          topo: 'Clean Manifold / UV Mapped',
+          target: 'Roblox Studio (.fbx / .glb)'
         },
         r15: {
-          primary: 'assets/3d_r15_hero.webp',
-          altSrc: 'assets/3d_r15_turnaround.webp',
-          primaryBadge: 'HERO RENDER // RIGGED R15',
-          altBadge: 'TURNAROUND SHEET // R15',
-          toggleLabelPrimary: 'View Turnaround Sheet',
-          toggleLabelAlt: 'View Hero Render',
-          tris: '3,680',
-          rig: 'Full Roblox R15 Cage',
-          format: '.fbx / .rbxm',
-          status: 'Game-Ready'
+          title: 'Rigged R15 Character',
+          desc: 'Complete Roblox R15-compliant character turnaround with clean deformation loops around joints, balanced weight painting, and game-ready UV layout.',
+          shaded: 'assets/3d_r15_turnaround.webp',
+          wireframe: null,
+          tris: 'R15 Optimized Mesh',
+          topo: 'Rigged R15 / Deformation Loops',
+          target: 'Roblox Studio R15 Avatar'
         }
       };
 
-      let currentAssetKey = 'shotgun';
-      let showingAlt = false;
+      var currentAssetId = 'shotgun';
+      var currentWireMode = 'shaded';
 
-      const assetViewportImg = document.getElementById('assetViewportImg');
-      const assetModeBadge = document.getElementById('assetModeBadge');
-      const assetToggleBtn = document.getElementById('assetToggleBtn');
-      const specTris = document.getElementById('specTris');
-      const specRig = document.getElementById('specRig');
-      const specFormat = document.getElementById('specFormat');
-      const specStatus = document.getElementById('specStatus');
+      var assetTabs = document.querySelectorAll('.asset-tab');
+      var wireToggleGroup = document.getElementById('wireToggleGroup');
+      var wireBtns = document.querySelectorAll('.wire-btn');
+      var assetHeroImg = document.getElementById('assetHeroImg');
+      var assetModeBadge = document.getElementById('assetModeBadge');
+      var assetTitle = document.getElementById('assetTitle');
+      var assetDesc = document.getElementById('assetDesc');
+      var assetTris = document.getElementById('assetTris');
+      var assetTopo = document.getElementById('assetTopo');
+      var assetWireStatus = document.getElementById('assetWireStatus');
+      var assetTarget = document.getElementById('assetTarget');
 
       function renderAsset() {
-        const item = ASSETS_3D[currentAssetKey];
-        if (!item) return;
+        var asset = ASSETS[currentAssetId];
+        if (!asset) return;
 
-        if (!item.altSrc) {
-          showingAlt = false;
-          assetToggleBtn.classList.add('hidden');
-        } else {
-          assetToggleBtn.classList.remove('hidden');
-          assetToggleBtn.textContent = showingAlt ? item.toggleLabelAlt : item.toggleLabelPrimary;
+        var hasWire = Boolean(asset.wireframe);
+        if (!hasWire) {
+          currentWireMode = 'shaded';
         }
 
-        assetViewportImg.src = showingAlt && item.altSrc ? item.altSrc : item.primary;
-        assetModeBadge.textContent = showingAlt && item.altBadge ? item.altBadge : item.primaryBadge;
-        specTris.textContent = item.tris;
-        specRig.textContent = item.rig;
-        specFormat.textContent = item.format;
-        specStatus.textContent = item.status;
+        wireToggleGroup.classList.toggle('is-hidden', !hasWire);
+        wireBtns.forEach(function (btn) {
+          var isPressed = btn.getAttribute('data-wire-mode') === currentWireMode;
+          btn.setAttribute('aria-pressed', isPressed ? 'true' : 'false');
+        });
+
+        var imgSrc = (hasWire && currentWireMode === 'wireframe') ? asset.wireframe : asset.shaded;
+        var modeLabel = (hasWire && currentWireMode === 'wireframe') ? 'WIREFRAME' : 'SHADED';
+
+        assetHeroImg.classList.add('is-swapping');
+        setTimeout(function () {
+          assetHeroImg.src = imgSrc;
+          assetHeroImg.alt = asset.title + ' — ' + modeLabel;
+          assetModeBadge.textContent = modeLabel;
+          assetTitle.textContent = asset.title;
+          assetDesc.textContent = asset.desc;
+          assetTris.textContent = asset.tris;
+          assetTopo.textContent = asset.topo;
+          assetWireStatus.textContent = hasWire ? 'Available (Toggle Above)' : 'Shaded Preview';
+          assetTarget.textContent = asset.target;
+          assetHeroImg.classList.remove('is-swapping');
+        }, 90);
       }
 
-      document.querySelectorAll('[data-asset]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-asset]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentAssetKey = btn.dataset.asset;
-          showingAlt = false;
+      assetTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var id = tab.getAttribute('data-asset-id');
+          if (id === currentAssetId) return;
+          currentAssetId = id;
+          assetTabs.forEach(function (t) {
+            t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+          });
           renderAsset();
         });
       });
 
-      assetToggleBtn.addEventListener('click', () => {
-        showingAlt = !showingAlt;
-        renderAsset();
+      wireBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-wire-mode');
+          if (mode === currentWireMode) return;
+          currentWireMode = mode;
+          renderAsset();
+        });
       });
 
-      /* ---------------------------------------------------------
-         6. Project 4: Kreq Studio Bot (Video Auto-Fallback + Sandbox)
-      --------------------------------------------------------- */
-      const botModeBtns = document.querySelectorAll('[data-bot-mode]');
-      const botPanelVideo = document.getElementById('botPanelVideo');
-      const botPanelSandbox = document.getElementById('botPanelSandbox');
-      const botVideo = document.getElementById('discordDemoVideo');
-      const botVideoFallback = document.getElementById('botVideoFallback');
+      /* ---------- Project 5: Luau Code Viewer Controls ---------- */
+      var luauCodeEl = document.getElementById('luauScriptCode');
+      var toggleCodeExpandBtn = document.getElementById('toggleCodeExpandBtn');
+      var copyLuauBtn = document.getElementById('copyLuauBtn');
 
-      function setBotMode(mode) {
-        botModeBtns.forEach((b) => b.classList.toggle('active', b.dataset.botMode === mode));
-        botPanelVideo.classList.toggle('active', mode === 'video');
-        botPanelSandbox.classList.toggle('active', mode === 'sandbox');
+      if (toggleCodeExpandBtn && luauCodeEl) {
+        toggleCodeExpandBtn.addEventListener('click', function () {
+          var expanded = luauCodeEl.classList.toggle('is-expanded');
+          toggleCodeExpandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          toggleCodeExpandBtn.textContent = expanded ? 'Collapse' : 'Expand';
+        });
       }
 
-      botModeBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setBotMode(btn.dataset.botMode);
+      if (copyLuauBtn && luauCodeEl) {
+        copyLuauBtn.addEventListener('click', function () {
+          copyText(luauCodeEl.textContent || '', 'Copied full Luau --!strict script');
         });
-      });
-
-      botVideo.addEventListener('error', () => {
-        botVideoFallback.classList.add('visible');
-        setBotMode('sandbox');
-      });
-
-      const BOT_COMMANDS = {
-        ticket: {
-          accent: '',
-          latency: '38ms',
-          title: 'Commission Ticket #0418 Opened',
-          desc: 'Private channel provisioned with automated brief intake, NDA acknowledgment, and milestone tracker.',
-          fields: [
-            ['Channel', '#ticket-0418-luau'],
-            ['Status', 'Awaiting Scope Lock'],
-            ['Assigned Engineer', '@kreqwaii'],
-            ['SLA Response', '< 15 min']
-          ],
-          footer: 'Kreq Escrow Engine // Audit ID: TKT-0418-9F2A',
-          logs: [
-            ['14:22:01.104', 'ok', 'INTERACTION_CREATE /ticket (guild: 11894022)'],
-            ['14:22:01.119', 'cyan', 'DB_TX insert tickets (id=0418, status=OPEN)'],
-            ['14:22:01.132', 'ok', 'CHANNEL_CREATE #ticket-0418-luau + ACL lock'],
-            ['14:22:01.142', 'ok', 'EMBED_DISPATCH 200 OK (latency: 38ms)']
-          ]
-        },
-        invoice: {
-          accent: 'amber',
-          latency: '42ms',
-          title: 'Crypto Escrow Invoice #INV-8821',
-          desc: 'Deterministic Litecoin deposit address generated with live mempool confirmation watcher and HMAC-SHA256 webhook settlement.',
-          fields: [
-            ['Amount Due', '$185.00 USD (2.148 LTC)'],
-            ['Escrow State', '2/2 Confirmations Verified'],
-            ['Deposit Address', 'ltc1q9x7k...4m8p2v'],
-            ['Webhook Sig', 'HMAC-SHA256 Verified']
-          ],
-          footer: 'Settlement: USD / LTC / USDT // Receipt Locked',
-          logs: [
-            ['14:24:10.011', 'ok', 'SLASH_CMD /invoice asset=LTC amount=185'],
-            ['14:24:10.025', 'cyan', 'HD_WALLET derive index=8821 -> ltc1q9x7k...'],
-            ['14:24:10.041', 'amber', 'WEBHOOK_RX txid=7c9a... sig=HMAC-SHA256 OK'],
-            ['14:24:10.053', 'ok', 'ESCROW_SETTLED + Verified Client role granted (42ms)']
-          ]
-        },
-        verify: {
-          accent: 'cyan',
-          latency: '46ms',
-          title: 'Roblox OAuth2 Identity Linked',
-          desc: 'Account ownership verified via Roblox Open Cloud OAuth2 PKCE flow. Role synchronization and studio whitelist completed.',
-          fields: [
-            ['Roblox User', 'KreqDev (ID: 48291044)'],
-            ['Verification', 'OAuth2 PKCE + State Nonce'],
-            ['Roles Granted', 'Verified Client, Studio Access'],
-            ['Token Storage', 'AES-256-GCM Encrypted']
-          ],
-          footer: 'Roblox Open Cloud // Session Validated',
-          logs: [
-            ['14:26:44.202', 'ok', 'SLASH_CMD /verify-roblox initiator=@client'],
-            ['14:26:44.218', 'cyan', 'OAUTH2_CALLBACK state_nonce=MATCH pkce=OK'],
-            ['14:26:44.236', 'cyan', 'OPEN_CLOUD GET /v1/userinfo -> 200 OK'],
-            ['14:26:44.248', 'ok', 'GUILD_MEMBER_ROLE_ADD "Verified Client" (46ms)']
-          ]
-        }
-      };
-
-      const discordEmbed = document.getElementById('discordEmbed');
-      const embedTitle = document.getElementById('embedTitle');
-      const embedDesc = document.getElementById('embedDesc');
-      const embedFields = document.getElementById('embedFields');
-      const embedFooter = document.getElementById('embedFooter');
-      const xrayLatency = document.getElementById('xrayLatency');
-      const xrayLogs = document.getElementById('xrayLogs');
-
-      function renderBotCmd(cmdKey) {
-        const data = BOT_COMMANDS[cmdKey];
-        if (!data) return;
-
-        document.querySelectorAll('[data-bot-cmd]').forEach((b) => {
-          b.classList.toggle('active', b.dataset.botCmd === cmdKey);
-        });
-
-        discordEmbed.className = 'discord-embed' + (data.accent ? ' ' + data.accent : '');
-        embedTitle.textContent = data.title;
-        embedDesc.textContent = data.desc;
-        embedFooter.textContent = data.footer;
-        xrayLatency.textContent = data.latency;
-
-        embedFields.innerHTML = data.fields
-          .map(([k, v]) => '<div><div class="embed-field-k">' + k + '</div><div class="embed-field-v">' + v + '</div></div>')
-          .join('');
-
-        xrayLogs.innerHTML = data.logs
-          .map(([ts, tone, msg]) => '<div class="log-line"><span class="log-ts">[' + ts + ']</span><span class="log-' + tone + '">' + msg + '</span></div>')
-          .join('');
       }
-
-      document.querySelectorAll('[data-bot-cmd]').forEach((btn) => {
-        btn.addEventListener('click', () => renderBotCmd(btn.dataset.botCmd));
-      });
-
-      renderBotCmd('ticket');
-
-      /* ---------------------------------------------------------
-         7. Project 5: Roblox Luau 3-Step Pipeline Visualizer
-      --------------------------------------------------------- */
-      const PIPE_STAGES = {
-        '1': {
-          title: '1. Client Input — Zero-Trust Intent Dispatch',
-          desc: 'The client never mutates inventory quantities or transmits item stats. It sends only a compact action opcode and target GUID over a typed RemoteEvent, guarded by a per-player token bucket to block spam and exploit fuzzing.',
-          points: [
-            'Strict runtime type guard rejects malformed tables or NaN/Inf numbers immediately.',
-            'Per-player sliding window drops excess packets before allocation.',
-            'Client UI renders optimistic pending state until server commit arrives.'
-          ],
-          ms: '0.2 ms / 16.6 ms',
-          pct: '4%',
-          net: '< 2.4 KB/s'
-        },
-        '2': {
-          title: '2. Server Sanity & Session-Lock Anti-Dupe',
-          desc: 'Before any item moves, the server acquires an exclusive session lock across both participating player profiles, validates GUID ownership, checks revision counters, and freezes concurrent drop/equip actions.',
-          points: [
-            'Deterministic lock ordering prevents two-player trade deadlocks.',
-            'Session-lock token invalidates stale cross-server DataStore writes.',
-            'Failed sanity checks abort cleanly with zero partial mutation.'
-          ],
-          ms: '0.8 ms / 16.6 ms',
-          pct: '6.2%',
-          net: '< 4.8 KB/s'
-        },
-        '3': {
-          title: '3. Atomic Commit & buffer Bit-Packed Sync',
-          desc: 'Both inventories swap in a single atomic transaction, increment revision stamps, queue a crash-safe DataStore update, and broadcast a Luau buffer bit-packed delta to connected clients.',
-          points: [
-            'Luau buffer packing cuts replication bandwidth by over 70% vs raw tables.',
-            'Atomic rollback guarantees neither player can duplicate or lose an item on disconnect.',
-            'Sustains 60 FPS with 1.4 ms total server frame budget under peak trade load.'
-          ],
-          ms: '1.4 ms / 16.6 ms',
-          pct: '8.43%',
-          net: '< 11.2 KB/s'
-        }
-      };
-
-      const pipeDetailTitle = document.getElementById('pipeDetailTitle');
-      const pipeDetailDesc = document.getElementById('pipeDetailDesc');
-      const pipeDetailPoints = document.getElementById('pipeDetailPoints');
-      const profilerMs = document.getElementById('profilerMs');
-      const profilerFill = document.getElementById('profilerFill');
-      const profilerNet = document.getElementById('profilerNet');
-
-      document.querySelectorAll('[data-pipe]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const stage = PIPE_STAGES[btn.dataset.pipe];
-          if (!stage) return;
-
-          document.querySelectorAll('[data-pipe]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-
-          pipeDetailTitle.textContent = stage.title;
-          pipeDetailDesc.textContent = stage.desc;
-          pipeDetailPoints.innerHTML = stage.points.map((p) => '<li>' + p + '</li>').join('');
-          profilerMs.textContent = stage.ms;
-          profilerFill.style.width = stage.pct;
-          profilerNet.textContent = stage.net;
-        });
-      });
-
-      /* ---------------------------------------------------------
-         8. Graceful Image Fallback for Local Preview Before Assets Upload
-      --------------------------------------------------------- */
-      function makePlaceholderSvg(label) {
-        const safe = (label || 'ASSET PREVIEW').replace(/[<>&"]/g, '');
-        const svg =
-          '<svg xmlns="http://www.w3.org/2.org/2000/svg)" width="800" height="450" viewBox="0 0 800 450">' +
-          '<rect width="800" height="450" fill="#0D0D10"/>' +
-          '<path d="M0 90H800M0 180H800M0 270H800M0 360H800M160 0V450M320 0V450M480 0V450M640 0V450" stroke="#18181B" stroke-width="1"/>' +
-          '<rect x="240" y="185" width="320" height="80" rx="8" fill="#111114" stroke="#27272A"/>' +
-          '<text x="400" y="220" text-anchor="middle" fill="#10B981" font-family="monospace" font-size="13">ASSET SLOT READY</text>' +
-          '<text x="400" y="244" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="12">' + safe + '</text>' +
-          '</svg>';
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-      }
-
-      document.querySelectorAll('img').forEach((img) => {
-        img.addEventListener('error', function onImgError() {
-          if (this.dataset.fallbackApplied) return;
-          this.dataset.fallbackApplied = '1';
-          const srcName = this.getAttribute('src') || this.alt || 'asset';
-          this.src = makePlaceholderSvg(srcName);
-        });
-      });
     })();
   </script>
 </body>
