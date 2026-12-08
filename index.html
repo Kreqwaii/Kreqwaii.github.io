@@ -1,1 +1,2721 @@
-﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Interactive Previews</title></head><body style="font-family:system-ui,sans-serif;padding:40px;color:#182026;background:#f7f8fa"><h1>Interactive UI &amp; Estimator Previews</h1><p>Direct links are provided individually.</p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kreq — Systems, Roblox &amp; Game Tech Engineer</title>
+  <meta name="description" content="Kreq — Senior Systems, Roblox Luau, 3D Pipeline &amp; Full-Stack Game Tech Engineer. Rust, Luau --!strict, glTF 2.0, Discord Escrow, and Interactive Web Storefronts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?mily=JetBrains+Mono:wght@400;500](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500)ono:wght@400;500;600&display=swap)" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090B;
+      --surface: #111114;
+      --elevated: #18181B;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #FAFAFA;
+      --muted: #A1A1AA;
+      --dim: #9A9AA6;
+      --emerald: #10B981;
+      --emerald-dim: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --cyan: #38BDF8;
+      --cyan-dim: rgba(56, 189, 248, 0.12);
+      --cyan-border: rgba(56, 189, 248, 0.35);
+      --amber: #F59E0B;
+      --amber-dim: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 48px 48px;
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    img, video {
+      display: block;
+      max-width: 100%;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 9, 11, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 62px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);
+    }
+
+    .brand-sep {
+      color: var(--dim);
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-tab.active {
+      color: var(--text);
+      background: var(--elevated);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .discord-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .discord-btn:hover {
+      border-color: var(--emerald-border);
+      background: var(--elevated);
+    }
+
+    .discord-btn .copy-tag {
+      color: var(--emerald);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--emerald);
+      letter-spacing: 0.02em;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .route-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4.2vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--text);
+      max-width: 820px;
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 700px;
+      margin-bottom: 28px;
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .meta-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .meta-value.emerald {
+      color: var(--emerald);
+    }
+
+    .meta-value.cyan {
+      color: var(--cyan);
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--emerald);
+      color: #052E16;
+      font-size: 13px;
+      font-weight: 600;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background: var(--elevated);
+    }
+
+    /* Section Header */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 36px 0 20px;
+    }
+
+    .section-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .section-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    /* Projects Container */
+    .projects-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding-bottom: 72px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: border-color 0.2s ease;
+    }
+
+    .project-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .project-card.hidden {
+      display: none;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--emerald);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 5px;
+    }
+
+    .badge.accent {
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+      background: var(--emerald-dim);
+    }
+
+    .badge.cyan {
+      color: var(--cyan);
+      border-color: var(--cyan-border);
+      background: var(--cyan-dim);
+    }
+
+    /* Project 1: Harness2000 Architecture Inspector */
+    .inspector-shell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .inspector-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      background: var(--elevated);
+    }
+
+    .inspector-tab {
+      padding: 12px 14px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .inspector-tab:last-child {
+      border-right: none;
+    }
+
+    .inspector-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .inspector-tab.active {
+      color: var(--text);
+      background: var(--bg);
+      border-bottom-color: var(--emerald);
+    }
+
+    .inspector-body {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .inspector-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .inspector-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .inspector-points {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inspector-points li {
+      font-size: 13px;
+      color: var(--text);
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .inspector-points li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      background: var(--emerald);
+    }
+
+    .inspector-telemetry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .telemetry-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--cyan);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+    }
+
+    .telemetry-row:last-child {
+      border-bottom: none;
+    }
+
+    .telemetry-key {
+      color: var(--dim);
+    }
+
+    .telemetry-val {
+      color: var(--text);
+      text-align: right;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-footnote {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    /* Project 2: VoxelEngineRoblox Before/After Slider */
+    .voxel-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .voxel-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #0D0D10;
+    }
+
+    .voxel-overlay {
+      clip-path: inset(0 50% 0 0);
+    }
+
+    .voxel-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--emerald);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .voxel-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--emerald);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .voxel-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+    }
+
+    .voxel-label {
+      position: absolute;
+      top: 14px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      background: rgba(9, 9, 11, 0.82);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .voxel-label.left {
+      left: 14px;
+    }
+
+    .voxel-label.right {
+      right: 14px;
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .voxel-single-view {
+      position: absolute;
+      inset: 0;
+      display: none;
+      z-index: 7;
+      background: var(--bg);
+    }
+
+    .voxel-single-view.active {
+      display: block;
+    }
+
+    .voxel-single-view img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .voxel-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .voxel-thumb {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .voxel-thumb:hover {
+      border-color: var(--border-strong);
+    }
+
+    .voxel-thumb.active {
+      border-color: var(--emerald-border);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .voxel-thumb img {
+      width: 68px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .voxel-thumb-meta {
+      min-width: 0;
+    }
+
+    .voxel-thumb-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .voxel-thumb-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    /* Project 3: 3D Asset Pack */
+    .asset-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .asset-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .asset-tab {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .asset-tab:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .asset-tab.active {
+      color: var(--text);
+      background: var(--bg);
+      border-color: var(--emerald-border);
+    }
+
+    .wire-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--elevated);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      transition: background-color 0.15s ease;
+    }
+
+    .wire-toggle:hover {
+      background: var(--cyan-dim);
+    }
+
+    .wire-toggle.hidden {
+      display: none;
+    }
+
+    .asset-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .asset-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: radial-gradient(circle at center, #141418 0%, #09090B 75%);
+    }
+
+    .asset-mode-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      background: rgba(9, 9, 11, 0.85);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .spec-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .spec-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      margin-bottom: 3px;
+    }
+
+    .spec-v {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .spec-v.ok {
+      color: var(--emerald);
+    }
+
+    /* Project 4: Kreq Studio Bot */
+    .mode-switch {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--elevated);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .bot-panel {
+      display: none;
+    }
+
+    .bot-panel.active {
+      display: block;
+    }
+
+    .video-frame {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .video-frame video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050507;
+    }
+
+    .fallback-notice {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--amber);
+    }
+
+    .fallback-notice.visible {
+      display: block;
+    }
+
+    .discord-sandbox {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    .discord-channel {
+      background: #0D0E12;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .discord-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #14151B;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .discord-topbar span {
+      color: var(--dim);
+    }
+
+    .discord-cmds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #101116;
+    }
+
+    .cmd-pill {
+      padding: 6px 10px;
+      border-radius: 5px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cyan);
+      transition: all 0.15s ease;
+    }
+
+    .cmd-pill:hover {
+      border-color: var(--cyan-border);
+      background: var(--cyan-dim);
+    }
+
+    .cmd-pill.active {
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+      background: var(--emerald-dim);
+    }
+
+    .discord-feed {
+      padding: 16px;
+      flex: 1;
+      min-height: 250px;
+    }
+
+    .discord-msg-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bot-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bot-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .bot-app-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .bot-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .discord-embed {
+      background: #16171E;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+
+    .discord-embed.cyan {
+      border-left-color: var(--cyan);
+    }
+
+    .discord-embed.amber {
+      border-left-color: var(--amber);
+    }
+
+    .embed-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .embed-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .embed-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .embed-field-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 2px;
+    }
+
+    .embed-field-v {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .embed-footer {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--dim);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .xray-console {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .xray-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--elevated);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .xray-logs {
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 8px;
+    }
+
+    .log-ts {
+      color: var(--dim);
+      flex-shrink: 0;
+    }
+
+    .log-ok {
+      color: var(--emerald);
+    }
+
+    .log-cyan {
+      color: var(--cyan);
+    }
+
+    .log-amber {
+      color: var(--amber);
+    }
+
+    /* Project 5: Luau Pipeline & Code Contract */
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pipe-step {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .pipe-step:hover {
+      border-color: var(--border-strong);
+    }
+
+    .pipe-step.active {
+      border-color: var(--emerald-border);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .pipe-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--emerald);
+      margin-bottom: 4px;
+    }
+
+    .pipe-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .pipe-brief {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .luau-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+    }
+
+    .luau-detail-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .profiler-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .profiler-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .profiler-head strong {
+      color: var(--emerald);
+    }
+
+    .profiler-track {
+      height: 10px;
+      background: var(--elevated);
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .profiler-fill {
+      height: 100%;
+      width: 8.43%;
+      background: var(--emerald);
+      transition: width 0.25s ease;
+    }
+
+    .profiler-stats {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .profiler-stats span strong {
+      color: var(--cyan);
+    }
+
+    .code-panel {
+      background: #0B0B0E;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      background: var(--elevated);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .code-head span {
+      color: var(--amber);
+    }
+
+    .code-pre {
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-x: auto;
+      color: #D4D4D8;
+    }
+
+    .tok-com { color: #9A9AA6; }
+    .tok-kw { color: #38BDF8; }
+    .tok-type { color: #10B981; }
+    .tok-str { color: #F59E0B; }
+
+    /* Project 6: Storefront Preview */
+    .browser-frame {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .browser-dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      display: block;
+    }
+
+    .browser-url {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .storefront-body {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .store-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .store-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .store-item img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: #0C0C0F;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .store-item-info {
+      padding: 10px;
+    }
+
+    .store-item-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .store-item-price {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--emerald);
+    }
+
+    .store-features {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .check-mark {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 28px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pay-badge {
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 200;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--elevated);
+      border: 1px solid var(--emerald-border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast strong {
+      color: var(--emerald);
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .hero-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .inspector-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .inspector-body,
+      .discord-sandbox,
+      .luau-grid,
+      .storefront-body {
+        grid-template-columns: 1fr;
+      }
+      .pipeline-steps {
+        grid-template-columns: 1fr;
+      }
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav-inner {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 12px 0;
+      }
+      .nav-tabs {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .project-card {
+        padding: 20px;
+      }
+      .voxel-thumbs,
+      .store-thumbs {
+        grid-template-columns: 1fr;
+      }
+      .embed-fields {
+        grid-template-columns: 1fr;
+      }
+    }
+  
+pre, .code-block, .code-body { white-space: pre-wrap; word-break: break-word; overflow-x: auto; }
+</style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#all" class="brand" data-route="all">
+        <span class="brand-dot"></span>
+        <span>KREQ <span class="brand-sep">//</span> SYSTEMS</span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Role filter">
+        <button class="nav-tab active" data-route="all" type="button">Overview</button>
+        <button class="nav-tab" data-route="roblox" type="button">Roblox &amp; 3D</button>
+        <button class="nav-tab" data-route="systems" type="button">Bots &amp; Systems</button>
+        <button class="nav-tab" data-route="web" type="button">Web</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="discord-btn" type="button" data-copy-discord aria-label="Copy Discord handle @kreqwaii">
+          <span>@kreqwaii</span>
+          <span class="copy-tag">COPY</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-top">
+          <span class="status-pill">AVAILABLE FOR COMMISSIONS &amp; CONTRACTS</span>
+          <span class="route-pill" id="heroRouteTag">VIEW: #all</span>
+        </div>
+
+        <h1 id="heroTitle">Systems, Roblox &amp; Game Tech Engineer</h1>
+        <p class="hero-sub" id="heroSubtitle">
+          Production engineering across Rust local-first tooling, server-authoritative Roblox Luau architectures, zero-dependency 3D asset pipelines, commercial Discord escrow bots, and interactive web storefronts.
+        </p>
+
+        <div class="hero-meta-grid">
+          <div class="meta-cell">
+            <div class="meta-label">Core Stack</div>
+            <div class="meta-value">Rust / Luau / TS</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-label">3D &amp; Engine</div>
+            <div class="meta-value cyan">glTF 2.0 / Rojo v7</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-label">Settlement</div>
+            <div class="meta-value emerald">USD / LTC / USDT</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-label">Direct Contact</div>
+            <div class="meta-value">@kreqwaii</div>
+          </div>
+        </div>
+
+        <div class="hero-links">
+          <a class="btn-primary" href="https://github.com/Kreqwaii)" target="_blank" rel="noopener">
+            GitHub Profile -&gt;
+          </a>
+          <a class="btn-secondary" href="https://github.com/Kreqwaii/Harness2000" target="_blank" rel="noopener">
+            Harness2000 Repository
+          </a>
+          <button class="btn-secondary" type="button" data-copy-discord>
+            Copy Discord: @kreqwaii
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="section-bar">
+        <h2 class="section-title" id="projectsHeading">Selected Engineering Systems</h2>
+        <span class="section-count" id="projectsCount">Showing 6 of 6 projects</span>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid">
+        <!-- 1. Harness2000 -->
+        <article class="project-card" id="proj-harness" data-tracks="all systems web">
+          <div class="card-header">
+            <div>
+              <div class="card-index">01 // LOCAL-FIRST AI RUNTIME</div>
+              <h3 class="card-title">Harness2000 — Local-First AI Agent Orchestration Workbench</h3>
+            </div>
+            <a class="btn-primary" href="https://github.com/https://github.com/Kreqwaii/Harness2000)" target="_blank" rel="noopener">
+              View Repository on GitHub -&gt;
+            </a>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge accent">Rust / Axum</span>
+            <span class="badge">SQLite WAL</span>
+            <span class="badge">React + TS</span>
+            <span class="badge cyan">Cloudflare Workers</span>
+            <span class="badge">WASAPI + Whisper</span>
+          </div>
+
+          <div class="inspector-shell">
+            <div class="inspector-tabs" role="tablist" aria-label="Harness2000 architecture modules">
+              <button class="inspector-tab active" type="button" data-harness-tab="rewind">Shadow-Git Rewind</button>
+              <button class="inspector-tab" type="button" data-harness-tab="swarm">Multi-Agent Swarm</button>
+              <button class="inspector-tab" type="button" data-harness-tab="tunnel">Cloudflare Tunnel</button>
+              <button class="inspector-tab" type="button" data-harness-tab="runtime">Native Runtime</button>
+            </div>
+
+            <div class="inspector-body">
+              <div>
+                <h4 class="inspector-title" id="harnessTitle">Dual-Layer Turn &amp; Tool-Call Rollback</h4>
+                <p class="inspector-desc" id="harnessDesc">
+                  Deterministic filesystem state recovery via an isolated shadow-git repository paired with refcounted binary backups, allowing instant rollback of an entire conversation turn or a single misbehaving tool call without polluting the user's primary Git history.
+                </p>
+                <ul class="inspector-points" id="harnessPoints">
+                  <li>Isolated shadow index tracks untracked, modified, and deleted workspace files atomically.</li>
+                  <li>Content-addressed refcounted binary store protects large non-text assets from bloat.</li>
+                  <li>Zero interference with user Git branches, staging areas, or commit hooks.</li>
+                </ul>
+              </div>
+
+              <div class="inspector-telemetry">
+                <div class="telemetry-head">
+                  <span>X-RAY MODULE SPEC</span>
+                  <span id="harnessModCode">MOD-01</span>
+                </div>
+                <div id="harnessTelemetry">
+                  <div class="telemetry-row"><span class="telemetry-key">Rollback Scope</span><span class="telemetry-val">Turn / Single Tool</span></div>
+                  <div class="telemetry-row"><span class="telemetry-key">Storage Engine</span><span class="telemetry-val">Shadow-Git + Refcount</span></div>
+                  <div class="telemetry-row"><span class="telemetry-key">State Durability</span><span class="telemetry-val">SQLite WAL</span></div>
+                  <div class="telemetry-row"><span class="telemetry-key">Git Pollution</span><span class="telemetry-val">0 bytes</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span class="card-footnote">https://github.com/Kreqwaii/Harness2000</span>
+            <a class="btn-secondary" href="https://github.com/Kreqwaii/Harness2000" target="_blank" rel="noopener">
+              Inspect Source -&gt;
+            </a>
+          </div>
+        </article>
+
+        <!-- 2. VoxelEngineRoblox -->
+        <article class="project-card" id="proj-voxel" data-tracks="all roblox">
+          <div class="card-header">
+            <div>
+              <div class="card-index">02 // TECHNICAL 3D PIPELINE</div>
+              <h3 class="card-title">VoxelEngineRoblox — Zero-Dependency Voxel-to-Roblox glTF Pipeline</h3>
+            </div>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge accent">Node.js v24 ESM</span>
+            <span class="badge">0 Dependencies</span>
+            <span class="badge cyan">Baked AO 1024px</span>
+            <span class="badge">glTF 2.0 (.glb)</span>
+            <span class="badge">Rojo v7</span>
+          </div>
+
+          <div class="voxel-stage" id="voxelStage">
+            <img class="voxel-img" src="assets/voxel_ao_hero.webp" alt="Voxel model rendered with Baked AO Atlas 1024px" />
+            <img class="voxel-img voxel-overlay" id="voxelOverlay" src="assets/voxel_flat_hero.webp" alt="Voxel model rendered with Flat Palette 512px" />
+
+            <span class="voxel-label left" id="voxelLeftLabel">Flat Palette 512px</span>
+            <span class="voxel-label right" id="voxelRightLabel">Baked AO Atlas 1024px</span>
+
+            <div class="voxel-divider" id="voxelDivider"></div>
+            <div class="voxel-handle" id="voxelHandle">&lt;|&gt;</div>
+            <input class="voxel-range" id="voxelRange" type="range" min="0" max="100" value="50" aria-label="Compare Flat Palette 512px vs Baked AO Atlas 1024px" />
+
+            <div class="voxel-single-view" id="voxelSingleView">
+              <img id="voxelSingleImg" src="assets/voxel_ao_hero.webp" alt="Voxel baked ambient occlusion inspection view" />
+              <span class="voxel-label right" id="voxelSingleLabel">AO Inspection View</span>
+            </div>
+          </div>
+
+          <div class="voxel-thumbs">
+            <button class="voxel-thumb active" type="button" data-voxel-view="compare" data-src="assets/voxel_ao_hero.webp" data-label="Hero Split Compare (512px vs 1024px AO)">
+              <img src="assets/voxel_ao_hero.webp" alt="Hero angle thumbnail" />
+              <div class="voxel-thumb-meta">
+                <div class="voxel-thumb-title">Hero Angle (Compare)</div>
+                <div class="voxel-thumb-sub">Interactive Before/After</div>
+              </div>
+            </button>
+            <button class="voxel-thumb" type="button" data-voxel-view="single" data-src="assets/voxel_ao_opp.webp" data-label="Opposite Angle — Baked AO Atlas 1024px">
+              <img src="assets/voxel_ao_opp.webp" alt="Opposite angle thumbnail" />
+              <div class="voxel-thumb-meta">
+                <div class="voxel-thumb-title">Opposite Angle</div>
+                <div class="voxel-thumb-sub">voxel_ao_opp.webp</div>
+              </div>
+            </button>
+            <button class="voxel-thumb" type="button" data-voxel-view="single" data-src="assets/voxel_ao_closeup.webp" data-label="Close-Up AO Crease Detail — 1024px">
+              <img src="assets/voxel_ao_closeup.webp" alt="Close-up AO thumbnail" />
+              <div class="voxel-thumb-meta">
+                <div class="voxel-thumb-title">Close-Up AO Detail</div>
+                <div class="voxel-thumb-sub">voxel_ao_closeup.webp</div>
+              </div>
+            </button>
+          </div>
+        </article>
+
+        <!-- 3. 3D Low-Poly Game Asset Pack -->
+        <article class="project-card" id="proj-3dpack" data-tracks="all roblox">
+          <div class="card-header">
+            <div>
+              <div class="card-index">03 // GAME-READY 3D PRODUCTION</div>
+              <h3 class="card-title">Game-Ready Low-Poly 3D Packs — Weapons, Props &amp; Rigged R15</h3>
+            </div>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge accent">Low-Poly</span>
+            <span class="badge">Clean Topology</span>
+            <span class="badge cyan">Rigged R15</span>
+            <span class="badge">UV Mapped</span>
+            <span class="badge">Roblox Studio Ready</span>
+          </div>
+
+          <div class="asset-controls">
+            <div class="asset-tabs" role="tablist" aria-label="3D Asset Selector">
+              <button class="asset-tab active" type="button" data-asset="shotgun">Shotgun</button>
+              <button class="asset-tab" type="button" data-asset="potion">Frost Potion</button>
+              <button class="asset-tab" type="button" data-asset="deagle">Desert Eagle</button>
+              <button class="asset-tab" type="button" data-asset="awp">Golden AWP</button>
+              <button class="asset-tab" type="button" data-asset="crate">Loot Crate</button>
+              <button class="asset-tab" type="button" data-asset="r15">R15 Character</button>
+            </div>
+
+            <button class="wire-toggle" id="assetToggleBtn" type="button">
+              Switch to Wireframe
+            </button>
+          </div>
+
+          <div class="asset-viewport">
+            <img id="assetViewportImg" src="assets/3d_shotgun_shaded.webp" alt="Shotgun low-poly shaded render" />
+            <span class="asset-mode-badge" id="assetModeBadge">SHADED // TOPOLOGY</span>
+          </div>
+
+          <div class="spec-strip">
+            <div class="spec-box">
+              <div class="spec-k">Tris</div>
+              <div class="spec-v" id="specTris">1,840</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-k">Rig</div>
+              <div class="spec-v" id="specRig">Pump + Trigger Bones</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-k">Format</div>
+              <div class="spec-v" id="specFormat">.fbx / .glb / .rbxm</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-k">Status</div>
+              <div class="spec-v ok" id="specStatus">Game-Ready</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Kreq Studio Bot -->
+        <article class="project-card" id="proj-bot" data-tracks="all systems">
+          <div class="card-header">
+            <div>
+              <div class="card-index">04 // DISCORD INFRASTRUCTURE &amp; ESCROW</div>
+              <h3 class="card-title">Kreq Studio Bot — Commercial Discord Escrow, Tickets &amp; OAuth2</h3>
+            </div>
+
+            <div class="mode-switch" role="tablist" aria-label="Bot demo mode">
+              <button class="mode-btn active" type="button" data-bot-mode="video">Live Video Demo</button>
+              <button class="mode-btn" type="button" data-bot-mode="sandbox">Interactive Sandbox</button>
+            </div>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge accent">Discord.js v14</span>
+            <span class="badge">TypeScript</span>
+            <span class="badge">Slash Commands &amp; Modals</span>
+            <span class="badge cyan">HMAC-SHA256 Webhooks</span>
+            <span class="badge">Roblox Open Cloud</span>
+          </div>
+
+          <div class="fallback-notice" id="botVideoFallback">
+            Notice: assets/discord_bot_demo.mp4 is not uploaded yet — switched automatically to Interactive Sandbox.
+          </div>
+
+          <div class="bot-panel active" id="botPanelVideo">
+            <div class="video-frame">
+              <video id="discordDemoVideo" autoplay controls playsinline muted loop preload="metadata" src="assets/discord_bot_demo.mp4"></video>
+            </div>
+          </div>
+
+          <div class="bot-panel" id="botPanelSandbox">
+            <div class="discord-sandbox">
+              <div class="discord-channel">
+                <div class="discord-topbar">
+                  <div># client-portal <span>// Kreq Studio Server</span></div>
+                  <span>ONLINE</span>
+                </div>
+
+                <div class="discord-cmds">
+                  <button class="cmd-pill active" type="button" data-bot-cmd="ticket">/ticket</button>
+                  <button class="cmd-pill" type="button" data-bot-cmd="invoice">/invoice LTC $185</button>
+                  <button class="cmd-pill" type="button" data-bot-cmd="verify">/verify-roblox</button>
+                </div>
+
+                <div class="discord-feed">
+                  <div class="discord-msg-head">
+                    <div class="bot-avatar">KS</div>
+                    <span class="bot-name">Kreq Studio Bot</span>
+                    <span class="bot-app-tag">APP</span>
+                    <span class="bot-time" id="botMsgTime">Today at 14:22</span>
+                  </div>
+
+                  <div class="discord-embed" id="discordEmbed">
+                    <div class="embed-title" id="embedTitle">Commission Ticket #0418 Opened</div>
+                    <div class="embed-desc" id="embedDesc">
+                      Private channel provisioned with automated brief intake, NDA acknowledgment, and milestone tracker.
+                    </div>
+                    <div class="embed-fields" id="embedFields">
+                      <div>
+                        <div class="embed-field-k">Channel</div>
+                        <div class="embed-field-v">#ticket-0418-luau</div>
+                      </div>
+                      <div>
+                        <div class="embed-field-k">Status</div>
+                        <div class="embed-field-v">Awaiting Scope Lock</div>
+                      </div>
+                      <div>
+                        <div class="embed-field-k">Assigned Engineer</div>
+                        <div class="embed-field-v">@kreqwaii</div>
+                      </div>
+                      <div>
+                        <div class="embed-field-k">SLA Response</div>
+                        <div class="embed-field-v">&lt; 15 min</div>
+                      </div>
+                    </div>
+                    <div class="embed-footer" id="embedFooter">Kreq Escrow Engine // Audit ID: TKT-0418-9F2A</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="xray-console">
+                <div class="xray-head">
+                  <span>X-Ray Event Tracer</span>
+                  <span id="xrayLatency">42ms</span>
+                </div>
+                <div class="xray-logs" id="xrayLogs"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Roblox Luau --!strict Trade & Inventory System -->
+        <article class="project-card" id="proj-luau" data-tracks="all roblox">
+          <div class="card-header">
+            <div>
+              <div class="card-index">05 // SERVER-AUTHORITATIVE LUAU</div>
+              <h3 class="card-title">Server-Authoritative Luau --!strict Trade &amp; Inventory Framework</h3>
+            </div>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge accent">Luau --!strict</span>
+            <span class="badge">Rojo v7</span>
+            <span class="badge cyan">Session-Lock Anti-Dupe</span>
+            <span class="badge">buffer Bit-Packing</span>
+            <span class="badge">60 FPS</span>
+          </div>
+
+          <div class="pipeline-steps" role="tablist" aria-label="Trade pipeline stages">
+            <button class="pipe-step active" type="button" data-pipe="1">
+              <div class="pipe-num">STEP 01</div>
+              <div class="pipe-name">1. Client Input</div>
+              <div class="pipe-brief">Intent-only RemoteEvent payload with rate-limit token.</div>
+            </button>
+            <button class="pipe-step" type="button" data-pipe="2">
+              <div class="pipe-num">STEP 02</div>
+              <div class="pipe-name">2. Server Sanity &amp; Lock</div>
+              <div class="pipe-brief">Ownership verification, GUID check, and session mutex.</div>
+            </button>
+            <button class="pipe-step" type="button" data-pipe="3">
+              <div class="pipe-num">STEP 03</div>
+              <div class="pipe-name">3. Atomic Commit &amp; buffer Sync</div>
+              <div class="pipe-brief">Single-transaction swap, DataStore flush, and packed delta.</div>
+            </button>
+          </div>
+
+          <div class="luau-grid">
+            <div class="luau-detail-card">
+              <div>
+                <h4 class="inspector-title" id="pipeDetailTitle">1. Client Input — Zero-Trust Intent Dispatch</h4>
+                <p class="inspector-desc" id="pipeDetailDesc">
+                  The client never mutates inventory quantities or transmits item stats. It sends only a compact action opcode and target GUID over a typed RemoteEvent, guarded by a per-player token bucket to block spam and exploit fuzzing.
+                </p>
+                <ul class="inspector-points" id="pipeDetailPoints">
+                  <li>Strict runtime type guard rejects malformed tables or NaN/Inf numbers immediately.</li>
+                  <li>Per-player sliding window drops excess packets before allocation.</li>
+                  <li>Client UI renders optimistic pending state until server commit arrives.</li>
+                </ul>
+              </div>
+
+              <div class="profiler-box">
+                <div class="profiler-head">
+                  <span>MicroProfiler Frame Budget</span>
+                  <strong id="profilerMs">1.4 ms / 16.6 ms</strong>
+                </div>
+                <div class="profiler-track">
+                  <div class="profiler-fill" id="profilerFill"></div>
+                </div>
+                <div class="profiler-stats">
+                  <span>Target: <strong>60 FPS</strong></span>
+                  <span>Network: <strong id="profilerNet">&lt; 11.2 KB/s</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-head">
+                <div>Types.luau // Public Type Contract</div>
+                <span>READ-ONLY</span>
+              </div>
+              <pre class="code-pre"><code><span class="tok-com">--!strict</span>
+<span class="tok-com">-- Exported contract only. Core anti-dupe implementation is private.</span>
+
+<span class="tok-kw">export type</span> <span class="tok-type">ItemGuid</span> = <span class="tok-type">string</span>
+
+<span class="tok-kw">export type</span> <span class="tok-type">ItemRecord</span> = {
+    guid: <span class="tok-type">ItemGuid</span>,
+    templateId: <span class="tok-type">number</span>,
+    quantity: <span class="tok-type">number</span>,
+    lockedBySession: <span class="tok-type">string</span>?,
+    revision: <span class="tok-type">number</span>,
+}
+
+<span class="tok-kw">export type</span> <span class="tok-type">TradeState</span> = <span class="tok-str">"Negotiating"</span> | <span class="tok-str">"Locked"</span> | <span class="tok-str">"Committing"</span> | <span class="tok-str">"Finalized"</span>
+
+<span class="tok-kw">export type</span> <span class="tok-type">TradeCommitResult</span> = {
+    ok: <span class="tok-type">boolean</span>,
+    txId: <span class="tok-type">string</span>,
+    packedDelta: <span class="tok-type">buffer</span>?,
+    rejectReason: <span class="tok-type">string</span>?,
+}
+
+<span class="tok-kw">return</span> {}</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Gaming Storefront & Client Portal -->
+        <article class="project-card" id="proj-storefront" data-tracks="all web systems">
+          <div class="card-header">
+            <div>
+              <div class="card-index">06 // FULL-STACK COMMERCE &amp; PORTAL</div>
+              <h3 class="card-title">Digital Storefront &amp; Client Order Portal — USD &amp; Crypto Checkout</h3>
+            </div>
+            <a class="btn-primary" href="storefront.html">
+              Launch Live Storefront Demo -&gt;
+            </a>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge accent">Interactive Web App</span>
+            <span class="badge">USD / LTC / USDT</span>
+            <span class="badge cyan">Live Order Tracker</span>
+            <span class="badge">3D Asset Catalog</span>
+          </div>
+
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <i></i><i></i><i></i>
+              </div>
+              <div class="browser-url">https://kreqwaii.github.io/storefront.html</div>
+            </div>
+
+            <div class="storefront-body">
+              <div class="store-thumbs">
+                <div class="store-item">
+                  <img src="assets/3d_deagle.webp" alt="Desert Eagle 3D asset catalog card" />
+                  <div class="store-item-info">
+                    <div class="store-item-name">Desert Eagle Pack</div>
+                    <div class="store-item-price">$24 USD / LTC</div>
+                  </div>
+                </div>
+                <div class="store-item">
+                  <img src="assets/3d_awp.webp" alt="Golden AWP 3D asset catalog card" />
+                  <div class="store-item-info">
+                    <div class="store-item-name">Golden AWP Rig</div>
+                    <div class="store-item-price">$35 USD / USDT</div>
+                  </div>
+                </div>
+                <div class="store-item">
+                  <img src="assets/3d_r15_hero.webp" alt="Rigged R15 character catalog card" />
+                  <div class="store-item-info">
+                    <div class="store-item-name">Rigged R15 Character</div>
+                    <div class="store-item-price">$48 USD / LTC</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="store-features">
+                <ul class="feature-list">
+                  <li><span class="check-mark">OK</span> Persistent Cart &amp; Bundle Pricing</li>
+                  <li><span class="check-mark">OK</span> Stripe Sandbox + LTC / USDT Checkout</li>
+                  <li><span class="check-mark">OK</span> Live Order Status Portal</li>
+                  <li><span class="check-mark">OK</span> Automated License Key Issue</li>
+                </ul>
+
+                <a class="btn-primary" href="storefront.html" style="justify-content: center;">
+                  Launch Live Storefront Demo -&gt;
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>KREQ // SYSTEMS</span>
+        <span class="pay-badge">ACCEPTED: USD / LTC / USDT</span>
+      </div>
+
+      <div class="footer-right">
+        <a class="btn-secondary" href="https://github.com/Kreqwaii" target="_blank" rel="noopener">
+          https://github.com/Kreqwaii
+        </a>
+        <button class="discord-btn" type="button" data-copy-discord>
+          <span>@kreqwaii</span>
+          <span class="copy-tag">COPY</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    Copied <strong>@kreqwaii</strong> to clipboard
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         1. Toast & 1-Click Discord Copy
+      --------------------------------------------------------- */
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(htmlMessage) {
+        toastEl.innerHTML = htmlMessage;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2400);
+      }
+
+      function copyDiscordHandle() {
+        const handle = '@kreqwaii';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(handle).then(
+            () => showToast('Copied <strong>@kreqwaii</strong> to clipboard'),
+            () => fallbackCopy(handle)
+          );
+        } else {
+          fallbackCopy(handle);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied <strong>@kreqwaii</strong> to clipboard');
+        } catch (err) {
+          showToast('Discord handle: <strong>@kreqwaii</strong>');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.querySelectorAll('[data-copy-discord]').forEach((btn) => {
+        btn.addEventListener('click', copyDiscordHandle);
+      });
+
+      /* ---------------------------------------------------------
+         2. Role-Scoped Hash Routing (#all, #roblox, #systems, #web)
+      --------------------------------------------------------- */
+      const ROUTES = {
+        all: {
+          title: 'Systems, Roblox & Game Tech Engineer',
+          subtitle: 'Production engineering across Rust local-first tooling, server-authoritative Roblox Luau architectures, zero-dependency 3D asset pipelines, commercial Discord escrow bots, and interactive web storefronts.',
+          heading: 'Selected Engineering Systems',
+          order: ['proj-harness', 'proj-voxel', 'proj-3dpack', 'proj-bot', 'proj-luau', 'proj-storefront']
+        },
+        roblox: {
+          title: 'Roblox Luau Systems & Technical 3D Engineer',
+          subtitle: 'Zero-dependency voxel-to-glTF pipelines, strict server-authoritative Luau frameworks with session-lock anti-dupe protection, and clean game-ready low-poly 3D asset packs.',
+          heading: 'Roblox & Technical 3D Systems',
+          order: ['proj-voxel', 'proj-luau', 'proj-3dpack']
+        },
+        systems: {
+          title: 'Rust Systems, Discord Bots & Automation Engineer',
+          subtitle: 'Local-first Rust/Axum orchestration workbenches, commercial Discord escrow and OAuth2 bots with HMAC-SHA256 webhook verification, and integrated commerce portals.',
+          heading: 'Systems, Bots & Automation',
+          order: ['proj-harness', 'proj-bot', 'proj-storefront']
+        },
+        web: {
+          title: 'Full-Stack Web & Interactive Storefront Engineer',
+          subtitle: 'Interactive digital storefronts with USD/LTC/USDT checkout flows, live order tracking portals, and high-throughput React + TypeScript engineering workbenches.',
+          heading: 'Web & Interactive Storefronts',
+          order: ['proj-storefront', 'proj-harness']
+        }
+      };
+
+      const heroTitle = document.getElementById('heroTitle');
+      const heroSubtitle = document.getElementById('heroSubtitle');
+      const heroRouteTag = document.getElementById('heroRouteTag');
+      const projectsHeading = document.getElementById('projectsHeading');
+      const projectsCount = document.getElementById('projectsCount');
+      const projectsGrid = document.getElementById('projectsGrid');
+      const navTabs = document.querySelectorAll('.nav-tab');
+
+      function applyRoute(routeKey, updateHash) {
+        const key = ROUTES[routeKey] ? routeKey : 'all';
+        const cfg = ROUTES[key];
+
+        if (updateHash && window.location.hash !== '#' + key) {
+          history.replaceState(null, '', '#' + key);
+        }
+
+        heroTitle.textContent = cfg.title;
+        heroSubtitle.textContent = cfg.subtitle;
+        heroRouteTag.textContent = 'VIEW: #' + key;
+        projectsHeading.textContent = cfg.heading;
+
+        navTabs.forEach((tab) => {
+          tab.classList.toggle('active', tab.dataset.route === key);
+        });
+
+        const allCards = Array.from(projectsGrid.querySelectorAll('.project-card'));
+        const visibleSet = new Set(cfg.order);
+
+        allCards.forEach((card) => {
+          card.classList.toggle('hidden', !visibleSet.has(card.id));
+        });
+
+        cfg.order.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) projectsGrid.appendChild(el);
+        });
+
+        projectsCount.textContent = 'Showing ' + cfg.order.length + ' of 6 projects';
+      }
+
+      function readHashRoute() {
+        const raw = (window.location.hash || '#all').replace('#', '').toLowerCase();
+        return ROUTES[raw] ? raw : 'all';
+      }
+
+      navTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          applyRoute(tab.dataset.route, true);
+        });
+      });
+
+      document.querySelector('.brand').addEventListener('click', (e) => {
+        e.preventDefault();
+        applyRoute('all', true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      window.addEventListener('hashchange', () => {
+        applyRoute(readHashRoute(), false);
+      });
+
+      applyRoute(readHashRoute(), false);
+
+      /* ---------------------------------------------------------
+         3. Project 1: Harness2000 4-Tab Architecture Inspector
+      --------------------------------------------------------- */
+      const HARNESS_TABS = {
+        rewind: {
+          code: 'MOD-01',
+          title: 'Dual-Layer Turn & Tool-Call Rollback',
+          desc: 'Deterministic filesystem state recovery via an isolated shadow-git repository paired with refcounted binary backups, allowing instant rollback of an entire conversation turn or a single misbehaving tool call without polluting the user\'s primary Git history.',
+          points: [
+            'Isolated shadow index tracks untracked, modified, and deleted workspace files atomically.',
+            'Content-addressed refcounted binary store protects large non-text assets from bloat.',
+            'Zero interference with user Git branches, staging areas, or commit hooks.'
+          ],
+          telemetry: [
+            ['Rollback Scope', 'Turn / Single Tool'],
+            ['Storage Engine', 'Shadow-Git + Refcount'],
+            ['State Durability', 'SQLite WAL'],
+            ['Git Pollution', '0 bytes']
+          ]
+        },
+        swarm: {
+          code: 'MOD-02',
+          title: 'Concurrent Multi-Agent Swarm Orchestrator',
+          desc: 'High-concurrency Rust runtime executing parallel tool calls through Tokio JoinSet with a deadlock-free round-robin SubagentSlotPermit scheduler and a 0-FPS-when-idle Canvas topology graph.',
+          points: [
+            'Tokio JoinSet dispatches independent file, shell, and MCP calls concurrently.',
+            'Round-robin SubagentSlotPermit guarantees fair scheduling and eliminates starvation.',
+            'Demand-driven Canvas graph renders live agent edges and drops to 0 FPS when idle.'
+          ],
+          telemetry: [
+            ['Concurrency', 'Tokio JoinSet'],
+            ['Arbitration', 'SubagentSlotPermit'],
+            ['Graph Overhead', '0 FPS when idle'],
+            ['Deadlock Risk', 'Eliminated']
+          ]
+        },
+        tunnel: {
+          code: 'MOD-03',
+          title: 'Binary-Framed Cloudflare Workers Tunnel',
+          desc: 'Low-latency dual-priority WebSocket tunnel routing remote browser clients into the local Axum runtime through Cloudflare Workers, secured by PIN verification, HttpOnly HMAC cookies, and an integrated localhost reverse proxy.',
+          points: [
+            'Dual-priority binary framing keeps interactive UI streams responsive under heavy payload transfer.',
+            'PIN challenge issues HttpOnly HMAC-signed session cookies with strict origin checks.',
+            'Built-in localhost reverse proxy exposes dev servers cleanly without opening router ports.'
+          ],
+          telemetry: [
+            ['Transport', 'Binary WS (Dual-Prio)'],
+            ['Auth Layer', 'PIN + HttpOnly HMAC'],
+            ['Edge Relay', 'Cloudflare Workers'],
+            ['Proxy Target', 'Localhost Reverse Proxy']
+          ]
+        },
+        runtime: {
+          code: 'MOD-04',
+          title: 'Native Windows Process & Voice Runtime',
+          desc: 'Hardened native execution environment using Windows Job Objects (KILL_ON_JOB_CLOSE) to prevent orphaned child processes, a warm PowerShell pool for instant commands, stdio/HTTP MCP clients, and GPU-accelerated WASAPI + Whisper STT.',
+          points: [
+            'Windows Job Objects terminate entire subprocess trees cleanly on shutdown or abort.',
+            'Warm PowerShell pool cuts shell startup latency from hundreds of milliseconds to near-instant.',
+            'Unified stdio/HTTP MCP client plus local GPU Whisper speech-to-text via WASAPI capture.'
+          ],
+          telemetry: [
+            ['Process Isolation', 'KILL_ON_JOB_CLOSE'],
+            ['Shell Pool', 'Warm PowerShell'],
+            ['Tool Protocol', 'stdio / HTTP MCP'],
+            ['Voice Pipeline', 'WASAPI + GPU Whisper']
+          ]
+        }
+      };
+
+      const harnessTitle = document.getElementById('harnessTitle');
+      const harnessDesc = document.getElementById('harnessDesc');
+      const harnessPoints = document.getElementById('harnessPoints');
+      const harnessModCode = document.getElementById('harnessModCode');
+      const harnessTelemetry = document.getElementById('harnessTelemetry');
+
+      document.querySelectorAll('[data-harness-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const data = HARNESS_TABS[btn.dataset.harnessTab];
+          if (!data) return;
+
+          document.querySelectorAll('[data-harness-tab]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          harnessTitle.textContent = data.title;
+          harnessDesc.textContent = data.desc;
+          harnessModCode.textContent = data.code;
+          harnessPoints.innerHTML = data.points.map((p) => '<li>' + p + '</li>').join('');
+          harnessTelemetry.innerHTML = data.telemetry
+            .map(([k, v]) => '<div class="telemetry-row"><span class="telemetry-key">' + k + '</span><span class="telemetry-val">' + v + '</span></div>')
+            .join('');
+        });
+      });
+
+      /* ---------------------------------------------------------
+         4. Project 2: VoxelEngineRoblox Before/After Slider + Angles
+      --------------------------------------------------------- */
+      const voxelRange = document.getElementById('voxelRange');
+      const voxelOverlay = document.getElementById('voxelOverlay');
+      const voxelDivider = document.getElementById('voxelDivider');
+      const voxelHandle = document.getElementById('voxelHandle');
+      const voxelSingleView = document.getElementById('voxelSingleView');
+      const voxelSingleImg = document.getElementById('voxelSingleImg');
+      const voxelSingleLabel = document.getElementById('voxelSingleLabel');
+
+      function updateVoxelSlider(val) {
+        const pct = Math.max(0, Math.min(100, Number(val)));
+        voxelOverlay.style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
+        voxelDivider.style.left = pct + '%';
+        voxelHandle.style.left = pct + '%';
+      }
+
+      voxelRange.addEventListener('input', (e) => {
+        updateVoxelSlider(e.target.value);
+      });
+
+      document.querySelectorAll('[data-voxel-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-voxel-view]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          if (btn.dataset.voxelView === 'compare') {
+            voxelSingleView.classList.remove('active');
+          } else {
+            voxelSingleImg.src = btn.dataset.src;
+            voxelSingleLabel.textContent = btn.dataset.label;
+            voxelSingleView.classList.add('active');
+          }
+        });
+      });
+
+      /* ---------------------------------------------------------
+         5. Project 3: 3D Low-Poly Game Asset Pack
+      --------------------------------------------------------- */
+      const ASSETS_3D = {
+        shotgun: {
+          primary: 'assets/3d_shotgun_shaded.webp',
+          altSrc: 'assets/3d_shotgun_wire.webp',
+          primaryBadge: 'SHADED // TOPOLOGY',
+          altBadge: 'WIREFRAME // CLEAN QUADS',
+          toggleLabelPrimary: 'Switch to Wireframe',
+          toggleLabelAlt: 'Switch to Shaded',
+          tris: '1,840',
+          rig: 'Pump + Trigger Bones',
+          format: '.fbx / .glb / .rbxm',
+          status: 'Game-Ready'
+        },
+        potion: {
+          primary: 'assets/3d_potion_shaded.webp',
+          altSrc: 'assets/3d_potion_wire.webp',
+          primaryBadge: 'SHADED // STYLIZED PROP',
+          altBadge: 'WIREFRAME // CLEAN TOPOLOGY',
+          toggleLabelPrimary: 'Switch to Wireframe',
+          toggleLabelAlt: 'Switch to Shaded',
+          tris: '640',
+          rig: 'Static Mesh + Socket',
+          format: '.fbx / .glb / .rbxm',
+          status: 'Game-Ready'
+        },
+        deagle: {
+          primary: 'assets/3d_deagle.webp',
+          altSrc: null,
+          primaryBadge: 'SHADED // SIDEARM',
+          tris: '1,420',
+          rig: 'Slide + Mag + Trigger',
+          format: '.fbx / .glb / .rbxm',
+          status: 'Game-Ready'
+        },
+        awp: {
+          primary: 'assets/3d_awp.webp',
+          altSrc: null,
+          primaryBadge: 'SHADED // SNIPER RIFLE',
+          tris: '2,310',
+          rig: 'Bolt + Mag + Scope',
+          format: '.fbx / .glb / .rbxm',
+          status: 'Game-Ready'
+        },
+        crate: {
+          primary: 'assets/3d_crate.webp',
+          altSrc: null,
+          primaryBadge: 'SHADED // ENVIRONMENT PROP',
+          tris: '512',
+          rig: 'Hinged Lid Pivot',
+          format: '.fbx / .glb / .rbxm',
+          status: 'Game-Ready'
+        },
+        r15: {
+          primary: 'assets/3d_r15_hero.webp',
+          altSrc: 'assets/3d_r15_turnaround.webp',
+          primaryBadge: 'HERO RENDER // RIGGED R15',
+          altBadge: 'TURNAROUND SHEET // R15',
+          toggleLabelPrimary: 'View Turnaround Sheet',
+          toggleLabelAlt: 'View Hero Render',
+          tris: '3,680',
+          rig: 'Full Roblox R15 Cage',
+          format: '.fbx / .rbxm',
+          status: 'Game-Ready'
+        }
+      };
+
+      let currentAssetKey = 'shotgun';
+      let showingAlt = false;
+
+      const assetViewportImg = document.getElementById('assetViewportImg');
+      const assetModeBadge = document.getElementById('assetModeBadge');
+      const assetToggleBtn = document.getElementById('assetToggleBtn');
+      const specTris = document.getElementById('specTris');
+      const specRig = document.getElementById('specRig');
+      const specFormat = document.getElementById('specFormat');
+      const specStatus = document.getElementById('specStatus');
+
+      function renderAsset() {
+        const item = ASSETS_3D[currentAssetKey];
+        if (!item) return;
+
+        if (!item.altSrc) {
+          showingAlt = false;
+          assetToggleBtn.classList.add('hidden');
+        } else {
+          assetToggleBtn.classList.remove('hidden');
+          assetToggleBtn.textContent = showingAlt ? item.toggleLabelAlt : item.toggleLabelPrimary;
+        }
+
+        assetViewportImg.src = showingAlt && item.altSrc ? item.altSrc : item.primary;
+        assetModeBadge.textContent = showingAlt && item.altBadge ? item.altBadge : item.primaryBadge;
+        specTris.textContent = item.tris;
+        specRig.textContent = item.rig;
+        specFormat.textContent = item.format;
+        specStatus.textContent = item.status;
+      }
+
+      document.querySelectorAll('[data-asset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-asset]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentAssetKey = btn.dataset.asset;
+          showingAlt = false;
+          renderAsset();
+        });
+      });
+
+      assetToggleBtn.addEventListener('click', () => {
+        showingAlt = !showingAlt;
+        renderAsset();
+      });
+
+      /* ---------------------------------------------------------
+         6. Project 4: Kreq Studio Bot (Video Auto-Fallback + Sandbox)
+      --------------------------------------------------------- */
+      const botModeBtns = document.querySelectorAll('[data-bot-mode]');
+      const botPanelVideo = document.getElementById('botPanelVideo');
+      const botPanelSandbox = document.getElementById('botPanelSandbox');
+      const botVideo = document.getElementById('discordDemoVideo');
+      const botVideoFallback = document.getElementById('botVideoFallback');
+
+      function setBotMode(mode) {
+        botModeBtns.forEach((b) => b.classList.toggle('active', b.dataset.botMode === mode));
+        botPanelVideo.classList.toggle('active', mode === 'video');
+        botPanelSandbox.classList.toggle('active', mode === 'sandbox');
+      }
+
+      botModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setBotMode(btn.dataset.botMode);
+        });
+      });
+
+      botVideo.addEventListener('error', () => {
+        botVideoFallback.classList.add('visible');
+        setBotMode('sandbox');
+      });
+
+      const BOT_COMMANDS = {
+        ticket: {
+          accent: '',
+          latency: '38ms',
+          title: 'Commission Ticket #0418 Opened',
+          desc: 'Private channel provisioned with automated brief intake, NDA acknowledgment, and milestone tracker.',
+          fields: [
+            ['Channel', '#ticket-0418-luau'],
+            ['Status', 'Awaiting Scope Lock'],
+            ['Assigned Engineer', '@kreqwaii'],
+            ['SLA Response', '< 15 min']
+          ],
+          footer: 'Kreq Escrow Engine // Audit ID: TKT-0418-9F2A',
+          logs: [
+            ['14:22:01.104', 'ok', 'INTERACTION_CREATE /ticket (guild: 11894022)'],
+            ['14:22:01.119', 'cyan', 'DB_TX insert tickets (id=0418, status=OPEN)'],
+            ['14:22:01.132', 'ok', 'CHANNEL_CREATE #ticket-0418-luau + ACL lock'],
+            ['14:22:01.142', 'ok', 'EMBED_DISPATCH 200 OK (latency: 38ms)']
+          ]
+        },
+        invoice: {
+          accent: 'amber',
+          latency: '42ms',
+          title: 'Crypto Escrow Invoice #INV-8821',
+          desc: 'Deterministic Litecoin deposit address generated with live mempool confirmation watcher and HMAC-SHA256 webhook settlement.',
+          fields: [
+            ['Amount Due', '$185.00 USD (2.148 LTC)'],
+            ['Escrow State', '2/2 Confirmations Verified'],
+            ['Deposit Address', 'ltc1q9x7k...4m8p2v'],
+            ['Webhook Sig', 'HMAC-SHA256 Verified']
+          ],
+          footer: 'Settlement: USD / LTC / USDT // Receipt Locked',
+          logs: [
+            ['14:24:10.011', 'ok', 'SLASH_CMD /invoice asset=LTC amount=185'],
+            ['14:24:10.025', 'cyan', 'HD_WALLET derive index=8821 -> ltc1q9x7k...'],
+            ['14:24:10.041', 'amber', 'WEBHOOK_RX txid=7c9a... sig=HMAC-SHA256 OK'],
+            ['14:24:10.053', 'ok', 'ESCROW_SETTLED + Verified Client role granted (42ms)']
+          ]
+        },
+        verify: {
+          accent: 'cyan',
+          latency: '46ms',
+          title: 'Roblox OAuth2 Identity Linked',
+          desc: 'Account ownership verified via Roblox Open Cloud OAuth2 PKCE flow. Role synchronization and studio whitelist completed.',
+          fields: [
+            ['Roblox User', 'KreqDev (ID: 48291044)'],
+            ['Verification', 'OAuth2 PKCE + State Nonce'],
+            ['Roles Granted', 'Verified Client, Studio Access'],
+            ['Token Storage', 'AES-256-GCM Encrypted']
+          ],
+          footer: 'Roblox Open Cloud // Session Validated',
+          logs: [
+            ['14:26:44.202', 'ok', 'SLASH_CMD /verify-roblox initiator=@client'],
+            ['14:26:44.218', 'cyan', 'OAUTH2_CALLBACK state_nonce=MATCH pkce=OK'],
+            ['14:26:44.236', 'cyan', 'OPEN_CLOUD GET /v1/userinfo -> 200 OK'],
+            ['14:26:44.248', 'ok', 'GUILD_MEMBER_ROLE_ADD "Verified Client" (46ms)']
+          ]
+        }
+      };
+
+      const discordEmbed = document.getElementById('discordEmbed');
+      const embedTitle = document.getElementById('embedTitle');
+      const embedDesc = document.getElementById('embedDesc');
+      const embedFields = document.getElementById('embedFields');
+      const embedFooter = document.getElementById('embedFooter');
+      const xrayLatency = document.getElementById('xrayLatency');
+      const xrayLogs = document.getElementById('xrayLogs');
+
+      function renderBotCmd(cmdKey) {
+        const data = BOT_COMMANDS[cmdKey];
+        if (!data) return;
+
+        document.querySelectorAll('[data-bot-cmd]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.botCmd === cmdKey);
+        });
+
+        discordEmbed.className = 'discord-embed' + (data.accent ? ' ' + data.accent : '');
+        embedTitle.textContent = data.title;
+        embedDesc.textContent = data.desc;
+        embedFooter.textContent = data.footer;
+        xrayLatency.textContent = data.latency;
+
+        embedFields.innerHTML = data.fields
+          .map(([k, v]) => '<div><div class="embed-field-k">' + k + '</div><div class="embed-field-v">' + v + '</div></div>')
+          .join('');
+
+        xrayLogs.innerHTML = data.logs
+          .map(([ts, tone, msg]) => '<div class="log-line"><span class="log-ts">[' + ts + ']</span><span class="log-' + tone + '">' + msg + '</span></div>')
+          .join('');
+      }
+
+      document.querySelectorAll('[data-bot-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => renderBotCmd(btn.dataset.botCmd));
+      });
+
+      renderBotCmd('ticket');
+
+      /* ---------------------------------------------------------
+         7. Project 5: Roblox Luau 3-Step Pipeline Visualizer
+      --------------------------------------------------------- */
+      const PIPE_STAGES = {
+        '1': {
+          title: '1. Client Input — Zero-Trust Intent Dispatch',
+          desc: 'The client never mutates inventory quantities or transmits item stats. It sends only a compact action opcode and target GUID over a typed RemoteEvent, guarded by a per-player token bucket to block spam and exploit fuzzing.',
+          points: [
+            'Strict runtime type guard rejects malformed tables or NaN/Inf numbers immediately.',
+            'Per-player sliding window drops excess packets before allocation.',
+            'Client UI renders optimistic pending state until server commit arrives.'
+          ],
+          ms: '0.2 ms / 16.6 ms',
+          pct: '4%',
+          net: '< 2.4 KB/s'
+        },
+        '2': {
+          title: '2. Server Sanity & Session-Lock Anti-Dupe',
+          desc: 'Before any item moves, the server acquires an exclusive session lock across both participating player profiles, validates GUID ownership, checks revision counters, and freezes concurrent drop/equip actions.',
+          points: [
+            'Deterministic lock ordering prevents two-player trade deadlocks.',
+            'Session-lock token invalidates stale cross-server DataStore writes.',
+            'Failed sanity checks abort cleanly with zero partial mutation.'
+          ],
+          ms: '0.8 ms / 16.6 ms',
+          pct: '6.2%',
+          net: '< 4.8 KB/s'
+        },
+        '3': {
+          title: '3. Atomic Commit & buffer Bit-Packed Sync',
+          desc: 'Both inventories swap in a single atomic transaction, increment revision stamps, queue a crash-safe DataStore update, and broadcast a Luau buffer bit-packed delta to connected clients.',
+          points: [
+            'Luau buffer packing cuts replication bandwidth by over 70% vs raw tables.',
+            'Atomic rollback guarantees neither player can duplicate or lose an item on disconnect.',
+            'Sustains 60 FPS with 1.4 ms total server frame budget under peak trade load.'
+          ],
+          ms: '1.4 ms / 16.6 ms',
+          pct: '8.43%',
+          net: '< 11.2 KB/s'
+        }
+      };
+
+      const pipeDetailTitle = document.getElementById('pipeDetailTitle');
+      const pipeDetailDesc = document.getElementById('pipeDetailDesc');
+      const pipeDetailPoints = document.getElementById('pipeDetailPoints');
+      const profilerMs = document.getElementById('profilerMs');
+      const profilerFill = document.getElementById('profilerFill');
+      const profilerNet = document.getElementById('profilerNet');
+
+      document.querySelectorAll('[data-pipe]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const stage = PIPE_STAGES[btn.dataset.pipe];
+          if (!stage) return;
+
+          document.querySelectorAll('[data-pipe]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          pipeDetailTitle.textContent = stage.title;
+          pipeDetailDesc.textContent = stage.desc;
+          pipeDetailPoints.innerHTML = stage.points.map((p) => '<li>' + p + '</li>').join('');
+          profilerMs.textContent = stage.ms;
+          profilerFill.style.width = stage.pct;
+          profilerNet.textContent = stage.net;
+        });
+      });
+
+      /* ---------------------------------------------------------
+         8. Graceful Image Fallback for Local Preview Before Assets Upload
+      --------------------------------------------------------- */
+      function makePlaceholderSvg(label) {
+        const safe = (label || 'ASSET PREVIEW').replace(/[<>&"]/g, '');
+        const svg =
+          '<svg xmlns="http://www.w3.org/2.org/2000/svg)" width="800" height="450" viewBox="0 0 800 450">' +
+          '<rect width="800" height="450" fill="#0D0D10"/>' +
+          '<path d="M0 90H800M0 180H800M0 270H800M0 360H800M160 0V450M320 0V450M480 0V450M640 0V450" stroke="#18181B" stroke-width="1"/>' +
+          '<rect x="240" y="185" width="320" height="80" rx="8" fill="#111114" stroke="#27272A"/>' +
+          '<text x="400" y="220" text-anchor="middle" fill="#10B981" font-family="monospace" font-size="13">ASSET SLOT READY</text>' +
+          '<text x="400" y="244" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="12">' + safe + '</text>' +
+          '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      document.querySelectorAll('img').forEach((img) => {
+        img.addEventListener('error', function onImgError() {
+          if (this.dataset.fallbackApplied) return;
+          this.dataset.fallbackApplied = '1';
+          const srcName = this.getAttribute('src') || this.alt || 'asset';
+          this.src = makePlaceholderSvg(srcName);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
